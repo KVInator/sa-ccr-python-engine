@@ -106,7 +106,7 @@ class DemoGenerator:
     """Sample tenor bands and conditional size ranges without retaining trade-level observations."""
 
     def __init__(self, seed: int) -> None:
-        raw = files("saccr").joinpath("data", CALIBRATION).read_text(encoding="utf-8")
+        raw = files("saccr").joinpath(CALIBRATION).read_text(encoding="utf-8")
         calibration = json.loads(raw)
         self.random = Random(seed)
         self.fx = FxSnapshot(

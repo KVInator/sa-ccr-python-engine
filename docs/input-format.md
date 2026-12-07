@@ -27,7 +27,7 @@ The required columns are `trade_id`, `counterparty_id`, `netting_set_id`, `produ
 | Tranche and default basket | `cdo_tranche` requires `attachment` and `detachment` as fractions and uses an index-style reference. `nth_to_default` takes integer `default_order` and `basket_size` and uses the supplied credit risk grade. Use protection-buyer or protection-seller direction. |
 | Standalone premium treatment | Select `premium_treatment` of `sold_option_zero` or `protection_seller_cap` and include a payment schedule. A sold-option election requires `remaining_payment_obligation=false` and every premium paid upfront. |
 
-Exact product and direction codes are defined by `PRODUCTS` in [domain.py](../src/saccr/domain.py). Rates use `pay_fixed` or `receive_fixed` for IRS and FRA. Linear equity and commodities use `long` or `short`.
+Exact product and direction codes are defined by `PRODUCTS` in [domain.py](../saccr/domain.py). Rates use `pay_fixed` or `receive_fixed` for IRS and FRA. Linear equity and commodities use `long` or `short`.
 
 ## Netting sets and schedules
 

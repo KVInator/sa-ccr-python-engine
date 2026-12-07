@@ -2,7 +2,7 @@
 
 ## Published CRE99 portfolios
 
-The tests transcribe the five sample portfolios in [Basel CRE99.20–.97](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27). All calculations use unrounded inputs and internal results. The source displays final EAD and aggregate add-on in USD thousands, so the acceptance tolerance for those displayed values is USD 500. Replacement cost is checked exactly. The reference figures come from the BIS examples and the calculated column is reproduced by the engine.
+The benchmark uses the five sample portfolios in [Basel CRE99.20–.97](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27). All calculations use unrounded inputs and internal results. The source displays final EAD and aggregate add-on in USD thousands, so the acceptance tolerance for those displayed values is USD 500. Replacement cost is checked exactly. The reference figures come from the BIS examples and the calculated column is reproduced by the engine.
 
 | CRE99 example | Calculated RC (USD) | Calculated add-on (USD) | Calculated EAD (USD) | Published EAD (USD) |
 |---|---:|---:|---:|---:|
@@ -14,16 +14,10 @@ The tests transcribe the five sample portfolios in [Basel CRE99.20–.97](https:
 
 The rate payer, rate receiver and purchased receiver swaption signs are checked separately. This matters because reversing both swap signs together can still pass the first portfolio's aggregate add-on. The signed trade check also verifies the credit directions. The margined benchmark also checks its 14-day MPOR, net collateral amount, multiplier and commodity add-on.
 
-## Regression and workflow checks
+## Additional checks
 
 - Matched linear and option exposures offset in each relevant hedging set. Reversed FX and rates basis representations aggregate with the intended sign. Different bases and volatility hedges remain separate.
 - A short rates trade exercises the duration and maturity factor floors independently. One counterparty per set and valid netting eligibility are enforced before aggregation.
 - Cap/floor schedules preserve both underlying end dates and payment maturities. Parent MTM reconciles exactly once. The cash digital collar is checked for both option types and both directions with a binding effective-notional ceiling.
 - High replacement cost and stressed MPOR exercise the unmargined EAD cap. Invalid premium elections fail without replacing that cap. Paid and unpaid premium use separate audit rows.
 - The CLI round-trips the portfolio, writes source hashes, and produces reconcilable workbook totals. A seeded run regenerates identical input bytes. Malformed data fails with the file, row and field when available.
-
-Run the benchmark directly:
-
-```bash
-python -m pytest tests/test_cre99.py -v
-```

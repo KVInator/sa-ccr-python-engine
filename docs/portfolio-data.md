@@ -22,7 +22,7 @@ The observations are messages that satisfy these conditions. Corrections and can
 
 ## Reproduce the calibration
 
-The checked-in [calibration](../src/saccr/data/dtcc_ecb_2026-12-04.json) names each archive, records its checksum and filter counts, and includes the exact ECB API query. Obtain the listed cumulative reports from the DTCC dashboard and the ECB CSV from the query, then run:
+The checked-in [calibration](../saccr/dtcc_ecb_2026-12-04.json) names each archive, records its checksum and filter counts, and includes the exact ECB API query. Obtain the listed cumulative reports from the DTCC dashboard and the ECB CSV from the query, then run:
 
 ```bash
 python scripts/calibrate_dtcc.py \

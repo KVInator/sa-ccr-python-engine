@@ -12,19 +12,16 @@ dependencies = ["openpyxl>=3.1,<4"]
 
 [project.optional-dependencies]
 app = ["streamlit>=1.40,<2"]
-dev = ["pytest>=8,<10", "ruff>=0.12,<1", "build>=1.2,<2"]
+dev = ["ruff>=0.12,<1", "build>=1.2,<2"]
 
 [project.scripts]
 saccr = "saccr.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["saccr"]
 
 [tool.setuptools.package-data]
-saccr = ["data/*.csv", "data/*.json"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+saccr = ["*.json"]
 
 [tool.ruff]
 target-version = "py310"

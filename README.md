@@ -23,15 +23,21 @@ Python 3.10 or newer.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev,app]"
+python -m pip install -e .
 
 saccr demo --output-dir scratch/demo
 saccr calculate --portfolio scratch/demo --output scratch/demo-audit.xlsx
 python scripts/portfolio_sensitivity.py --portfolio scratch/demo
-python -m pytest
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. Launch the dashboard with `streamlit run app.py` to use the built-in demo or upload a portfolio. The CLI reads the same named files. [Input contract](docs/input-format.md)
+On Windows, activate with `.venv\Scripts\activate`. The [input contract](docs/input-format.md) describes the files read by the CLI and dashboard.
+
+Open the dashboard to run the built-in demo or load a CSV portfolio.
+
+```bash
+python -m pip install -e ".[app]"
+streamlit run scripts/dashboard.py
+```
 
 ## Model and validation
 
@@ -49,12 +55,10 @@ Validation covers all five published [Basel CRE99 worked portfolios](https://www
 
 The current scope is bilateral EAD with one margin arrangement per netting set. [Extensions](docs/roadmap.md) covers non-cash collateral, shared and multiple CSAs, and a public implementation comparison.
 
-## Code layout
+## Repository layout
 
-| Location | Responsibility |
+| Folder | Contents |
 |---|---|
-| `src/saccr/domain.py` | Trade economics, portfolio inputs and validation |
-| `src/saccr/rules.py`, `engine.py` | Supervisory calculations, hedging sets, aggregation and EAD |
-| `src/saccr/io.py`, `report.py` | Portfolio inputs and Excel audit |
-| `src/saccr/demo.py`, `scripts/` | Public-data calibration, simulated portfolios and margin sensitivity |
-| `app.py`, `tests/` | Streamlit interface and numerical verification |
+| `saccr/` | Python package, CLI, Excel export and the bundled market calibration |
+| `scripts/` | Dashboard, market-data calibration and margin sensitivity |
+| `docs/` | Methodology, input format, validation results and roadmap |
