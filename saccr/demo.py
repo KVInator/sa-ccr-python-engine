@@ -18,8 +18,12 @@ from .domain import (
     Trade,
     require,
 )
+from .io import LoadedPortfolio, parse_portfolio, portfolio_files
 
 CALIBRATION = "dtcc_ecb_2026-12-04.json"
+DEMO_SEED = 20261204
+DEMO_COUNTERPARTIES = 64
+DEMO_TRADES_PER_COUNTERPARTY = 64
 CURRENCIES = ("USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF")
 FX_PAIRS = (
     ("EUR", "USD"),
@@ -415,3 +419,14 @@ class DemoGenerator:
 def generate_demo(seed: int, counterparties: int, trades_per_counterparty: int) -> Portfolio:
     """Produce fictional books using a fixed public DTCC/ECB calibration."""
     return DemoGenerator(seed).generate(counterparties, trades_per_counterparty)
+
+
+def demo_source(
+    seed: int = DEMO_SEED,
+    counterparties: int = DEMO_COUNTERPARTIES,
+    trades_per_counterparty: int = DEMO_TRADES_PER_COUNTERPARTY,
+) -> LoadedPortfolio:
+    """Load the same generated input bytes as a demo written and read by the CLI."""
+    return parse_portfolio(
+        portfolio_files(generate_demo(seed, counterparties, trades_per_counterparty))
+    )

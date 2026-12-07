@@ -154,14 +154,15 @@ def load_portfolio(directory: Path) -> LoadedPortfolio:
     )
 
 
-def _write_rows(path: Path, model: type, rows: tuple) -> None:
+def _csv_bytes(model: type, rows: tuple) -> bytes:
     columns = [field.name for field in fields(model)]
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(columns)
-        for row in rows:
-            values = (getattr(row, column) for column in columns)
-            writer.writerow(value.value if isinstance(value, Margin) else value for value in values)
+    buffer = StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(columns)
+    for row in rows:
+        values = (getattr(row, column) for column in columns)
+        writer.writerow(value.value if isinstance(value, Margin) else value for value in values)
+    return buffer.getvalue().encode("utf-8")
 
 
 def write_portfolio(portfolio: Portfolio, directory: Path) -> None:
@@ -172,24 +173,25 @@ def write_portfolio(portfolio: Portfolio, directory: Path) -> None:
     with TemporaryDirectory(prefix=".saccr-", dir=directory.parent) as parent:
         stage = Path(parent) / "portfolio"
         stage.mkdir()
-        _write_portfolio(portfolio, stage)
+        for name, content in portfolio_files(portfolio).items():
+            (stage / name).write_bytes(content)
         stage.rename(directory)
 
 
-def _write_portfolio(portfolio: Portfolio, directory: Path) -> None:
+def portfolio_files(portfolio: Portfolio) -> dict[str, bytes]:
+    """Serialize a portfolio with the same input bytes for disk and in-memory runs."""
+    fx = portfolio.fx
     metadata = {
-        "as_of": portfolio.fx.as_of.isoformat(),
-        "reporting_currency": portfolio.fx.reporting_currency,
+        "as_of": fx.as_of.isoformat(),
+        "reporting_currency": fx.reporting_currency,
         "rate_shifts": dict(portfolio.rate_shifts),
     }
-    (directory / "portfolio.json").write_text(
-        json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
-    )
-    _write_rows(
-        directory / "fx_rates.csv",
-        FxRow,
-        tuple(FxRow(currency, rate) for currency, rate in sorted(portfolio.fx.rates.items())),
-    )
+    files = {
+        "portfolio.json": (json.dumps(metadata, indent=2) + "\n").encode("utf-8"),
+        "fx_rates.csv": _csv_bytes(
+            FxRow, tuple(FxRow(currency, rate) for currency, rate in sorted(fx.rates.items()))
+        ),
+    }
     for name, model, rows in (
         ("trades.csv", Trade, portfolio.trades),
         ("netting_sets.csv", NettingTerms, portfolio.netting_sets),
@@ -197,4 +199,5 @@ def _write_portfolio(portfolio: Portfolio, directory: Path) -> None:
         ("premium_payments.csv", PremiumPayment, portfolio.premium_payments),
     ):
         if rows or name in REQUIRED_FILES:
-            _write_rows(directory / name, model, rows)
+            files[name] = _csv_bytes(model, rows)
+    return files

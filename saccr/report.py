@@ -49,6 +49,7 @@ def summary_rows(results: tuple[NettingSetExposure, ...]) -> list[Record]:
             "unmargined_ead_ceiling": item.unmargined.ead if item.unmargined else None,
             "premium_ceiling": item.premium_ceiling,
             "binding_cap": item.binding_cap,
+            "cap_adjustment": item.ead - item.exposure.ead,
             "final_ead": item.ead,
         }
         for item in results
@@ -128,6 +129,14 @@ def _views(item: NettingSetExposure) -> Iterable[tuple[Record, Exposure]]:
         )
 
 
+def trade_component_rows(exposure: Exposure) -> Iterable[Record]:
+    return (_component(row) for row in exposure.trades)
+
+
+def hedging_set_rows(exposure: Exposure) -> Iterable[Record]:
+    return ({**_key(row.key), "addon": row.addon} for row in exposure.hedges)
+
+
 def _sheet(book: Workbook, name: str, rows: Iterable[Record]) -> None:
     sheet = book.create_sheet(name)
     sheet.freeze_panes = "A2"
@@ -170,6 +179,7 @@ def _write_workbook(
     portfolio: Portfolio,
     results: tuple[NettingSetExposure, ...],
     source_hashes: Mapping[str, str],
+    scenario: Mapping[str, CellValue] | None,
 ) -> None:
     book = Workbook(write_only=True)
     book.properties.creator = "SA-CCR Python Engine"
@@ -184,6 +194,8 @@ def _write_workbook(
         "netting_sets": len(results),
         "portfolio_ead": fsum(item.ead for item in results),
     }
+    if scenario is not None:
+        metadata.update(scenario)
     metadata.update({f"sha256 {name}": value for name, value in source_hashes.items()})
     _sheet(book, "Run", ({"field": key, "value": value} for key, value in metadata.items()))
     _sheet(book, "Counterparties", counterparty_rows(results))
@@ -193,10 +205,10 @@ def _write_workbook(
         book,
         "Trade Exposures",
         (
-            {**key, **_component(row)}
+            {**key, **row}
             for item in results
             for key, exposure in _views(item)
-            for row in exposure.trades
+            for row in trade_component_rows(exposure)
         ),
     )
     _sheet(
@@ -221,10 +233,10 @@ def _write_workbook(
         book,
         "Hedging Sets",
         (
-            {**key, **_key(row.key), "addon": row.addon}
+            {**key, **row}
             for item in results
             for key, exposure in _views(item)
-            for row in exposure.hedges
+            for row in hedging_set_rows(exposure)
         ),
     )
     _sheet(
@@ -259,16 +271,18 @@ def export_workbook(
     portfolio: Portfolio,
     results: tuple[NettingSetExposure, ...],
     source_hashes: Mapping[str, str],
+    *,
+    scenario: Mapping[str, CellValue] | None = None,
 ) -> None:
     """Write an audit workbook. Path outputs are replaced only after a complete write."""
     if not isinstance(target, Path):
-        _write_workbook(target, portfolio, results, source_hashes)
+        _write_workbook(target, portfolio, results, source_hashes, scenario)
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(prefix=".saccr-", suffix=".xlsx", dir=target.parent, delete=False) as f:
         stage = Path(f.name)
     try:
-        _write_workbook(stage, portfolio, results, source_hashes)
+        _write_workbook(stage, portfolio, results, source_hashes, scenario)
         stage.replace(target)
     finally:
         stage.unlink(missing_ok=True)

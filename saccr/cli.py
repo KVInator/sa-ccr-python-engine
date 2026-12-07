@@ -2,14 +2,12 @@
 
 import argparse
 import sys
-from math import fsum
 from pathlib import Path
 
-from .demo import generate_demo
+from .demo import DEMO_COUNTERPARTIES, DEMO_SEED, DEMO_TRADES_PER_COUNTERPARTY, generate_demo
 from .domain import InputError
-from .engine import SaccrEngine
 from .io import load_portfolio, write_portfolio
-from .report import export_workbook
+from .scenarios import ExposureStudy, MarginShocks, Scenario
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,14 +15,22 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="generate a market-calibrated synthetic portfolio")
     demo.add_argument("--output-dir", type=Path, required=True)
-    demo.add_argument("--seed", type=int, default=20261204)
-    demo.add_argument("--counterparties", type=int, default=64)
-    demo.add_argument("--trades-per-counterparty", type=int, default=64)
+    demo.add_argument("--seed", type=int, default=DEMO_SEED)
+    demo.add_argument("--counterparties", type=int, default=DEMO_COUNTERPARTIES)
+    demo.add_argument("--trades-per-counterparty", type=int, default=DEMO_TRADES_PER_COUNTERPARTY)
     calculate = commands.add_parser(
         "calculate", help="calculate exposure and export the audit workbook"
     )
     calculate.add_argument("--portfolio", type=Path, required=True)
     calculate.add_argument("--output", type=Path, required=True)
+    defaults = MarginShocks()
+    calculate.add_argument(
+        "--scenario", choices=[s.value for s in Scenario], default=Scenario.BASE.value
+    )
+    calculate.add_argument("--mpor-days", type=int, default=defaults.extra_mpor_days)
+    calculate.add_argument(
+        "--received-vm-percent", type=float, default=defaults.received_vm_percent
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "demo":
@@ -38,12 +44,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.output.suffix.lower() != ".xlsx":
             raise InputError("output must have the .xlsx extension")
         source = load_portfolio(args.portfolio)
-        results = SaccrEngine().calculate(source.portfolio)
-        export_workbook(args.output, source.portfolio, results, source.source_hashes)
+        study = ExposureStudy(source, MarginShocks(args.mpor_days, args.received_vm_percent))
+        run = study.run(Scenario(args.scenario))
+        study.write_audit(args.output, run)
         fx = source.portfolio.fx
-        ead = fsum(r.ead for r in results)
-        print(f"{fx.as_of} | {len(source.portfolio.trades):,} trades | {len(results)} netting sets")
-        print(f"Portfolio EAD {fx.reporting_currency} {ead:,.2f}")
+        print(
+            f"{fx.as_of} | {len(source.portfolio.trades):,} trades | {len(run.results)} netting sets"
+        )
+        print(f"Portfolio EAD {fx.reporting_currency} {run.ead:,.2f}")
         print(f"Audit workbook {args.output}")
         return 0
     except (InputError, OSError) as exc:

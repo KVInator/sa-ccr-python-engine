@@ -1,0 +1,161 @@
+"""Altair exposure figures for interactive views and reproducible static output."""
+
+from collections.abc import Sequence
+
+import altair as alt
+
+from .report import Record
+
+INK = "#172A3A"
+MUTED = "#4D6071"
+TEAL = "#087E83"
+BLUE = "#315C9B"
+OCHRE = "#A34421"
+
+
+def _style(chart: alt.LayerChart, title: str, subtitle: str, height: int) -> alt.LayerChart:
+    return (
+        chart.properties(
+            title=alt.Title(title, subtitle=subtitle, anchor="start", offset=16),
+            width=680,
+            height=height,
+            background="#FFFFFF",
+            padding=16,
+        )
+        .configure_view(stroke=None)
+        .configure_axis(
+            domain=False,
+            labelColor=MUTED,
+            titleColor=MUTED,
+            labelFontSize=12,
+            titleFontSize=12,
+            ticks=False,
+            gridColor="#E2EAF0",
+            labelPadding=8,
+        )
+        .configure_title(color=INK, fontSize=18, subtitleColor=MUTED, subtitleFontSize=12)
+        .configure_text(color=INK, fontSize=12, fontWeight="bold")
+    )
+
+
+def scenario_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
+    data = [row for row in rows if row["case"] != "Base"]
+    values = [row["ead_change"] for row in data]
+    low, high = min([0.0, *values]), max([0.0, *values])
+    padding = (high - low) * 0.22 or 1.0
+    x = alt.X(
+        "ead_change:Q",
+        title=f"Change in final EAD ({currency})",
+        scale=alt.Scale(domain=[low - padding if low < 0 else 0, high + padding]),
+        axis=alt.Axis(format=".3s"),
+    )
+    y = alt.Y(
+        "assumption:N",
+        title=None,
+        sort=[row["assumption"] for row in data],
+        axis=alt.Axis(grid=False, labelLimit=215),
+    )
+    base = alt.Chart(alt.Data(values=data)).encode(x=x, y=y)
+    bars = base.mark_bar(size=25, cornerRadius=3).encode(
+        color=alt.Color("case:N", scale=alt.Scale(range=[TEAL, BLUE]), legend=None),
+        tooltip=[
+            alt.Tooltip("assumption:N", title="Change applied"),
+            alt.Tooltip("ead_change:Q", title=f"Δ EAD ({currency})", format="+,.2f"),
+            alt.Tooltip("ead_change_rate:Q", title="Δ EAD (%)", format="+.2%"),
+            alt.Tooltip("final_ead:Q", title=f"Final EAD ({currency})", format=",.2f"),
+        ],
+    )
+    zero = alt.Chart(alt.Data(values=[{"zero": 0}])).mark_rule(color="#8798A6").encode(x="zero:Q")
+    positive = base.transform_filter(alt.datum.ead_change >= 0).mark_text(align="left", dx=7)
+    negative = base.transform_filter(alt.datum.ead_change < 0).mark_text(align="right", dx=-7)
+    labels = alt.Text("ead_change:Q", format="+.4s")
+    return _style(
+        zero + bars + positive.encode(text=labels) + negative.encode(text=labels),
+        "Exposure impact of two margin stresses",
+        "Each stress is applied separately to the same base portfolio.",
+        118,
+    )
+
+
+def concentration_chart(rows: Sequence[Record], currency: str, limit: int = 12) -> alt.LayerChart:
+    data = list(rows[:limit])
+    max_ead = max((row["final_ead"] for row in data), default=0) or 1
+    base = alt.Chart(alt.Data(values=data)).encode(
+        x=alt.X(
+            "final_ead:Q",
+            title=f"Final EAD ({currency})",
+            axis=alt.Axis(format=".3s"),
+            scale=alt.Scale(domain=[0, max_ead * 1.18]),
+        ),
+        y=alt.Y(
+            "counterparty_id:N",
+            title=None,
+            sort=[row["counterparty_id"] for row in data],
+            axis=alt.Axis(grid=False),
+        ),
+    )
+    bars = base.mark_bar(size=15, cornerRadiusEnd=3, color=TEAL).encode(
+        tooltip=[
+            alt.Tooltip("counterparty_id:N", title="Counterparty"),
+            alt.Tooltip("final_ead:Q", title=f"Final EAD ({currency})", format=",.2f"),
+            alt.Tooltip("ead_share:Q", title="Portfolio share", format=".2%"),
+            alt.Tooltip("netting_sets:Q", title="Netting sets"),
+        ],
+    )
+    labels = (
+        base.transform_filter("isValid(datum.ead_share)")
+        .mark_text(align="left", dx=6)
+        .encode(text=alt.Text("ead_share:Q", format=".1%"))
+    )
+    return _style(
+        bars + labels,
+        "Counterparty concentration",
+        f"Highest {len(data)} by final EAD. Labels show share of portfolio EAD.",
+        max(100, len(data) * 24),
+    )
+
+
+def bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
+    maximum = max(row["end"] for row in rows) or 1
+    base = (
+        alt.Chart(alt.Data(values=list(rows)))
+        .transform_calculate(
+            amount="datum.end - datum.start",
+            label_top="max(datum.start, datum.end)",
+            label="datum.kind === 'Adjustment' ? format(datum.amount, '+.3s') : format(datum.amount, '.3s')",
+        )
+        .encode(
+            x=alt.X(
+                "step:N",
+                sort=[row["step"] for row in rows],
+                title=None,
+                axis=alt.Axis(labelAngle=0),
+            ),
+        )
+    )
+    height = alt.Scale(domain=[0, maximum * 1.22])
+    bars = base.mark_bar(size=37, cornerRadius=2).encode(
+        y=alt.Y(
+            "start:Q", title=f"Exposure ({currency})", axis=alt.Axis(format=".3s"), scale=height
+        ),
+        y2="end:Q",
+        color=alt.Color(
+            "kind:N",
+            legend=None,
+            scale=alt.Scale(
+                domain=["Component", "Subtotal", "Adjustment", "Total"],
+                range=[TEAL, "#637B8E", OCHRE, BLUE],
+            ),
+        ),
+        tooltip=[
+            alt.Tooltip("step:N", title="Calculation step"),
+            alt.Tooltip("amount:Q", title=f"Amount ({currency})", format=",.2f"),
+        ],
+    )
+    labels = base.mark_text(dy=-9).encode(y=alt.Y("label_top:Q", scale=height), text="label:N")
+    return _style(
+        bars + labels,
+        "From RC and PFE to final exposure",
+        "The first two bars show contributions after applying alpha. The cap can reduce their sum.",
+        225,
+    )

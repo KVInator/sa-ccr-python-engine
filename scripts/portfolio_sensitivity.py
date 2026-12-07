@@ -1,53 +1,41 @@
-"""Recalculate a fixed portfolio under two cash-margin stresses."""
+"""Compare the original book with independent MPOR and received-VM stresses."""
 
 import argparse
-from dataclasses import replace
-from math import fsum
 from pathlib import Path
 
-from saccr import SaccrEngine
 from saccr.io import load_portfolio
+from saccr.scenarios import ExposureStudy, MarginShocks
+from saccr.views import scenario_rows
 
 
 def main() -> None:
+    defaults = MarginShocks()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--portfolio", type=Path, required=True)
+    parser.add_argument("--mpor-days", type=int, default=defaults.extra_mpor_days)
+    parser.add_argument("--received-vm-percent", type=float, default=defaults.received_vm_percent)
+    parser.add_argument("--figure", type=Path, help="save a PNG figure with the notebook extra")
     args = parser.parse_args()
-    portfolio = load_portfolio(args.portfolio).portfolio
-    engine = SaccrEngine()
-    base = engine.calculate(portfolio)
-    mpor = {r.terms.netting_set_id: r.exposure.mpor_days for r in base}
-    delayed_closeout = replace(
-        portfolio,
-        netting_sets=tuple(
-            replace(terms, estimated_mpor_days=mpor[terms.netting_set_id] + 10)
-            if terms.margin.is_margined
-            else terms
-            for terms in portfolio.netting_sets
-        ),
-    )
-    reduced_vm = replace(
-        portfolio,
-        netting_sets=tuple(
-            replace(terms, vm=0.5 * terms.vm) if terms.vm > 0 else terms
-            for terms in portfolio.netting_sets
-        ),
-    )
-    print(f"Reporting currency {portfolio.fx.reporting_currency}")
+    source = load_portfolio(args.portfolio)
+    study = ExposureStudy(source, MarginShocks(args.mpor_days, args.received_vm_percent))
+    rows = scenario_rows(study.compare())
+    currency = source.portfolio.fx.reporting_currency
+    print(f"Reporting currency {currency}")
     print("| Case | Pre-cap RC | Pre-cap PFE | Final EAD | EAD change | Binding unmargined caps |")
     print("|---|---:|---:|---:|---:|---:|")
-    base_ead = fsum(r.ead for r in base)
-    for name, results in (
-        ("Base", base),
-        ("Effective MPOR +10 business days", engine.calculate(delayed_closeout)),
-        ("Received VM reduced by half", engine.calculate(reduced_vm)),
-    ):
-        ead = fsum(r.ead for r in results)
-        rc = fsum(r.exposure.replacement_cost for r in results)
-        pfe = fsum(r.exposure.pfe for r in results)
-        count = sum(r.binding_cap == "unmargined_ead" for r in results)
-        relative = f"{ead / base_ead - 1:+.2%}" if base_ead else "n/a"
-        print(f"| {name} | {rc:,.2f} | {pfe:,.2f} | {ead:,.2f} | {relative} | {count} |")
+    for row in rows:
+        change = row["ead_change_rate"]
+        relative = f"{change:+.2%}" if change is not None else "n/a"
+        label = row["assumption"] if row["case"] != "Base" else row["case"]
+        print(
+            f"| {label} | {row['replacement_cost']:,.2f} | {row['pfe']:,.2f} "
+            f"| {row['final_ead']:,.2f} | {relative} | {row['binding_unmargined_caps']} |"
+        )
+    if args.figure:
+        from saccr.charts import scenario_chart
+
+        args.figure.parent.mkdir(parents=True, exist_ok=True)
+        scenario_chart(rows, currency).save(str(args.figure), scale_factor=2)
 
 
 if __name__ == "__main__":

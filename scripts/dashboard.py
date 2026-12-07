@@ -1,107 +1,280 @@
-"""Interactive viewer for the same portfolio and engine used by the CLI."""
+"""Explore portfolio exposure, independent margin stresses and netting-set calculations."""
 
 from io import BytesIO
-from math import fsum
 
 import streamlit as st
 
-from saccr import InputError, SaccrEngine
-from saccr.demo import generate_demo
-from saccr.domain import Asset
-from saccr.io import parse_portfolio
-from saccr.report import counterparty_rows, export_workbook, summary_rows
+from saccr import InputError
+from saccr.charts import bridge_chart, concentration_chart, scenario_chart
+from saccr.demo import DEMO_SEED, demo_source
+from saccr.io import OPTIONAL_FILES, REQUIRED_FILES, LoadedPortfolio, parse_portfolio
+from saccr.report import hedging_set_rows, summary_rows, trade_component_rows
+from saccr.scenarios import ExposureStudy, MarginShocks, Scenario, ScenarioRun
+from saccr.views import asset_addon_rows, exposure_bridge, ranked_counterparties, scenario_rows
 
-st.set_page_config(page_title="SA-CCR exposure", layout="wide")
-st.title("SA-CCR exposure")
-source = st.radio(
-    "Portfolio source", ("Demonstration portfolio", "Upload a portfolio"), horizontal=True
-)
 
-with st.form("portfolio"):
-    if source == "Demonstration portfolio":
-        counterparties = st.number_input("Counterparties", min_value=1, max_value=64, value=12)
-        trades_per = st.number_input("Trades per counterparty", min_value=8, max_value=64, value=32)
-        seed = st.number_input("Simulation seed", min_value=0, max_value=2**31, value=20261204)
-        st.caption(
-            "DTCC-calibrated trade sizes and tenors with ECB FX rates. "
-            "Trades, marks and collateral terms are simulated."
-        )
-    else:
-        st.caption(
-            "Select portfolio.json, fx_rates.csv, trades.csv and netting_sets.csv. "
-            "Include option_periods.csv or premium_payments.csv when used."
-        )
-        uploads = st.file_uploader(
-            "Portfolio files", type=("json", "csv"), accept_multiple_files=True
-        )
-    submitted = st.form_submit_button("Calculate exposure")
+def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:
+    defaults = MarginShocks()
+    with st.sidebar:
+        st.header("Portfolio inputs")
+        mode = st.radio("Source", ("Published demo", "Custom demo", "Upload portfolio"))
+        with st.form("portfolio"):
+            if mode == "Custom demo":
+                counterparties = st.number_input("Counterparties", 1, 64, 12)
+                trades = st.number_input("Trades per counterparty", 8, 64, 32)
+                seed = st.number_input("Simulation seed", 0, 2**31 - 1, DEMO_SEED)
+            elif mode == "Upload portfolio":
+                st.caption(f"Required files: {', '.join(REQUIRED_FILES)}.")
+                st.caption(f"Optional schedules: {', '.join(OPTIONAL_FILES)}.")
+                uploads = st.file_uploader(
+                    "Portfolio files", type=["csv", "json"], accept_multiple_files=True
+                )
+            else:
+                st.caption("4,096 trades · 64 counterparties · Seed 20261204")
+            st.subheader("Independent stresses")
+            days = st.number_input(
+                "Extra MPOR (business days)", min_value=0, value=defaults.extra_mpor_days, step=1
+            )
+            retained = st.number_input(
+                "Received VM retained (%)", 0.0, 100.0, float(defaults.received_vm_percent)
+            )
+            submitted = st.form_submit_button("Calculate exposure", type="primary", width="stretch")
+        if submitted or "initialized" not in st.session_state:
+            st.session_state.initialized = True
+            st.session_state.pop("analysis", None)
+            st.session_state.pop("audit", None)
+            try:
+                with st.spinner("Calculating exposures…"):
+                    source: LoadedPortfolio
+                    if mode == "Custom demo":
+                        source = demo_source(seed, counterparties, trades)
+                    elif mode == "Upload portfolio":
+                        files = {upload.name: upload.getvalue() for upload in uploads}
+                        if len(files) != len(uploads):
+                            raise InputError("Portfolio filenames must be unique.")
+                        source = parse_portfolio(files)
+                    else:
+                        source = demo_source()
+                    study = ExposureStudy(source, MarginShocks(days, retained))
+                    st.session_state.analysis = (study, study.compare(), mode)
+            except InputError as exc:
+                st.error(str(exc))
+        return st.session_state.get("analysis")
 
-if submitted:
-    st.session_state.pop("run", None)
-    try:
-        if source == "Demonstration portfolio":
-            portfolio = generate_demo(seed, counterparties, trades_per)
-            hashes = {}
-        else:
-            files = {file.name: file.getvalue() for file in uploads}
-            if len(files) != len(uploads):
-                raise InputError("input filenames must be unique")
-            loaded = parse_portfolio(files)
-            portfolio, hashes = loaded.portfolio, loaded.source_hashes
-        results = SaccrEngine().calculate(portfolio)
-        st.session_state.run = (portfolio, results, hashes)
-    except InputError as exc:
-        st.error(str(exc))
 
-if "run" in st.session_state:
-    portfolio, results, hashes = st.session_state.run
-    fx = portfolio.fx
-    ead = fsum(row.ead for row in results)
-    st.caption(f"Valuation date {fx.as_of} · Reporting currency {fx.reporting_currency}")
-    a, b, c = st.columns(3)
-    a.metric("Portfolio EAD", f"{fx.reporting_currency} {ead:,.0f}")
-    b.metric("Counterparties", len({row.terms.counterparty_id for row in results}))
-    c.metric("Netting sets", len(results))
-    overview, detail = st.tabs(["Portfolio", "Netting set"])
-    with overview:
-        st.subheader("Counterparty exposure")
-        st.dataframe(counterparty_rows(results), hide_index=True)
-        st.subheader("Pre-cap add-ons")
-        st.bar_chart(
+def table(rows, columns=None, *, height="auto") -> None:
+    st.dataframe(
+        list(rows),
+        hide_index=True,
+        width="stretch",
+        height=height,
+        column_order=list(columns) if columns else None,
+        column_config=columns,
+    )
+
+
+def show_portfolio(run: ScenarioRun, currency: str) -> None:
+    rows = ranked_counterparties(run)
+    st.altair_chart(concentration_chart(rows, currency), theme=None, width="stretch")
+    table(
+        rows,
+        {
+            "rank": "Rank",
+            "counterparty_id": "Counterparty",
+            "netting_sets": "Netting sets",
+            "final_ead": st.column_config.NumberColumn(
+                f"Final EAD ({currency})", format="localized"
+            ),
+            "ead_share": st.column_config.NumberColumn("Share of portfolio", format="percent"),
+        },
+        height=330,
+    )
+    with st.expander("Asset-class add-ons"):
+        table(
+            asset_addon_rows(run),
             {
-                "asset_class": [asset.value for asset in Asset],
-                "add_on": [
-                    fsum(dict(row.exposure.asset_addons)[asset] for row in results)
-                    for asset in Asset
-                ],
+                "asset_class": "Asset class",
+                "addon": st.column_config.NumberColumn(
+                    f"Pre-cap add-on ({currency})", format="localized"
+                ),
             },
-            x="asset_class",
-            y="add_on",
         )
-    with detail:
-        sets = {r.terms.netting_set_id: r for r in results}
-        selected = st.selectbox("Netting set", tuple(sets))
-        row = sets[selected]
-        st.dataframe(summary_rows((row,)), hide_index=True)
-        st.subheader("Risk components")
-        st.dataframe(
-            [
-                {
-                    "trade_id": trade.trade_id,
-                    "product": trade.product,
-                    "component": trade.component,
-                    "asset_class": trade.risk.hedge.asset.value,
-                    "hedging_set": trade.risk.hedge.group,
-                    "treatment": trade.risk.hedge.treatment,
-                    "subset": trade.risk.subset,
-                    "supervisory_delta": trade.supervisory_delta,
-                    "effective_notional": trade.effective_notional,
-                }
-                for trade in row.exposure.trades
-            ],
-            hide_index=True,
+        st.caption(
+            "Sums of netting-set add-ons before applying the multiplier, alpha and EAD caps."
         )
-    if st.button("Prepare Excel audit"):
-        output = BytesIO()
-        export_workbook(output, portfolio, results, hashes)
-        st.download_button("Download audit workbook", output.getvalue(), "sa-ccr-audit.xlsx")
+
+
+def show_scenarios(runs: tuple[ScenarioRun, ...], currency: str, set_id: str | None = None) -> None:
+    rows = scenario_rows(runs, netting_set_id=set_id)
+    st.altair_chart(scenario_chart(rows, currency), theme=None, width="stretch")
+    table(
+        rows,
+        {
+            "case": "Case",
+            "assumption": "Change applied",
+            "replacement_cost": st.column_config.NumberColumn(
+                f"Pre-cap RC ({currency})", format="localized"
+            ),
+            "pfe": st.column_config.NumberColumn(f"Pre-cap PFE ({currency})", format="localized"),
+            "cap_adjustment": st.column_config.NumberColumn(
+                f"Cap adjustment ({currency})", format="localized"
+            ),
+            "final_ead": st.column_config.NumberColumn(
+                f"Final EAD ({currency})", format="localized"
+            ),
+            "ead_change": st.column_config.NumberColumn(f"Change ({currency})", format="localized"),
+            "ead_change_rate": st.column_config.NumberColumn("Change (%)", format="percent"),
+        },
+    )
+    if set_id is None:
+        st.caption(
+            "RC and PFE are summed across netting sets before applying caps. "
+            "The cap adjustment is the sum of the reductions in EAD."
+        )
+
+
+def show_netting_sets(run: ScenarioRun, runs: tuple[ScenarioRun, ...], currency: str) -> None:
+    ranking = ranked_counterparties(run)
+    left, right = st.columns(2)
+    cp_id = left.selectbox("Counterparty", [row["counterparty_id"] for row in ranking])
+    results = sorted(
+        (row for row in run.results if row.terms.counterparty_id == cp_id),
+        key=lambda row: (-row.ead, row.terms.netting_set_id),
+    )
+    sets = {row.terms.netting_set_id: row for row in results}
+    set_id = right.selectbox("Netting set", list(sets))
+    row = sets[set_id]
+    table(
+        summary_rows(tuple(results)),
+        {
+            "netting_set_id": "Netting set",
+            "margin": "Margin arrangement",
+            "mpor_business_days": "Effective MPOR (business days)",
+            "binding_cap": "Binding cap",
+            "final_ead": st.column_config.NumberColumn(
+                f"Final EAD ({currency})", format="localized"
+            ),
+        },
+    )
+    st.subheader(f"{set_id} · {run.scenario.label}")
+    st.altair_chart(bridge_chart(exposure_bridge(row), currency), theme=None, width="stretch")
+    summary = summary_rows((row,))[0]
+    st.markdown("**Replacement cost inputs**")
+    table(
+        [
+            {"Input": label, f"Amount ({currency})": summary[key]}
+            for key, label in (
+                ("market_value", "Market value"),
+                ("vm", "Variation margin"),
+                ("nica", "Net independent collateral amount"),
+                ("collateral", "Net collateral"),
+                ("threshold", "Threshold"),
+                ("minimum_transfer", "Minimum transfer amount"),
+                ("replacement_cost", "Replacement cost"),
+            )
+        ]
+    )
+    st.markdown("**Exposure components and caps**")
+    table(
+        [summary],
+        {
+            "aggregate_addon": f"Aggregate add-on ({currency})",
+            "multiplier": "Multiplier",
+            "pfe": f"PFE ({currency})",
+            "ead_before_caps": f"Pre-cap EAD ({currency})",
+            "unmargined_ead_ceiling": "Unmargined EAD ceiling",
+            "premium_ceiling": "Premium ceiling",
+            "cap_adjustment": "Cap adjustment",
+            "final_ead": f"Final EAD ({currency})",
+        },
+    )
+    with st.expander("Compare scenarios for this netting set"):
+        show_scenarios(runs, currency, set_id)
+    with st.expander("Hedging sets and trade components"):
+        st.caption(f"Add-ons and effective notionals are in {currency}.")
+        table(hedging_set_rows(row.exposure))
+        table(
+            trade_component_rows(row.exposure),
+            {
+                "trade_id": "Trade",
+                "product": "Product",
+                "component": "Component",
+                "asset_class": "Asset class",
+                "hedging_group": "Hedging set",
+                "subset": "Subset",
+                "risk_treatment": "Treatment",
+                "supervisory_delta": "Supervisory delta",
+                "maturity_factor": "Maturity factor",
+                "effective_notional": "Effective notional",
+            },
+            height=300,
+        )
+
+
+def show_audit(study: ExposureStudy, run: ScenarioRun) -> None:
+    st.subheader("Excel audit")
+    st.caption(
+        f"Full portfolio · {run.scenario.label}. Includes original input hashes and the shock."
+    )
+    if st.button("Prepare audit workbook"):
+        with st.spinner("Building Excel workbook…"):
+            output = BytesIO()
+            study.write_audit(output, run)
+            st.session_state.audit = (run.scenario, output.getvalue())
+    prepared = st.session_state.get("audit")
+    if prepared and prepared[0] is run.scenario:
+        st.download_button(
+            "Download audit workbook",
+            prepared[1],
+            f"sa-ccr-{run.scenario.value}-audit.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            on_click="ignore",
+        )
+
+
+def main() -> None:
+    st.set_page_config(page_title="SA-CCR Exposure Explorer", layout="wide")
+    st.title("SA-CCR Exposure Explorer")
+    st.write(
+        "Compare margin stresses on a fixed derivatives book and trace EAD to individual netting sets."
+    )
+    analysis = settings()
+    if analysis is None:
+        return
+    study, runs, mode = analysis
+    fx = study.source.portfolio.fx
+    currency = fx.reporting_currency
+    st.caption(f"{mode} · Valuation date {fx.as_of} · Reporting currency {currency}")
+    if mode != "Upload portfolio":
+        st.caption(
+            "Trade sizes and tenors are informed by public reports. Holdings, marks and margin terms are simulated."
+        )
+    choices = {run.scenario: run for run in runs}
+    scenario = st.radio(
+        "Explore case", tuple(Scenario), format_func=lambda case: case.label, horizontal=True
+    )
+    run = choices[scenario]
+    ead_change = run.ead - study.base.ead
+    a, b, c, d = st.columns(4, border=True)
+    a.metric("Final EAD", f"{currency} {run.ead:,.2f}")
+    b.metric(
+        "Change vs base", f"{currency} {ead_change:+,.2f}" if ead_change else f"{currency} 0.00"
+    )
+    c.metric("Original trades", f"{len(run.portfolio.trades):,}")
+    d.metric("Netting sets", f"{len(run.results):,}")
+    st.caption(run.assumption)
+    portfolio, scenarios, netting, audit = st.tabs(
+        ("Portfolio", "Scenarios", "Netting sets", "Audit")
+    )
+    with portfolio:
+        show_portfolio(run, currency)
+    with scenarios:
+        show_scenarios(runs, currency)
+    with netting:
+        show_netting_sets(run, runs, currency)
+    with audit:
+        show_audit(study, run)
+
+
+if __name__ == "__main__":
+    main()
