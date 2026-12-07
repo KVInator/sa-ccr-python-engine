@@ -20,7 +20,8 @@ def _style(chart: alt.LayerChart, title: str, subtitle: str, height: int) -> alt
             width=680,
             height=height,
             background="#FFFFFF",
-            padding=16,
+            # Streamlit's responsive renderer treats padding as an object.
+            padding={"left": 16, "top": 16, "right": 16, "bottom": 16},
         )
         .configure_view(stroke=None)
         .configure_axis(
