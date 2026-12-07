@@ -1,0 +1,38 @@
+# Portfolio input contract
+
+A portfolio is a directory of UTF-8 files. CSV rows use a header, a decimal point, and `true` or `false` for booleans. The generator writes the complete column headers for supported inputs.
+
+| File | Purpose |
+|---|---|
+| `portfolio.json` | `as_of` in ISO date format, `reporting_currency`, and optional `rate_shifts` mapping currency to decimal rate shift |
+| `fx_rates.csv` | `currency`, `reporting_per_unit`. Include the reporting currency at exactly one. |
+| `trades.csv` | One row per derivative contract |
+| `netting_sets.csv` | One row per legal netting set |
+| `option_periods.csv` | Required for cap or floor trades |
+| `premium_payments.csv` | Required for a standalone premium treatment |
+
+## Trades
+
+The required columns are `trade_id`, `counterparty_id`, `netting_set_id`, `product`, `direction`, `market_value`, `maturity_years`, and `currency`. The identifiers are unique as applicable and the counterparty must match the set's terms. Currency codes use three uppercase letters. Market value is signed from the bank's perspective and already in reporting currency.
+
+| Product inputs | Fields and convention |
+|---|---|
+| Rates and credit | `notional` in trade currency, `start_years` ($S$), `end_years` ($E$), `maturity_years` ($M$). Time values are non-negative year fractions from the valuation date. Linear trade maturity is $E$, with FRA settlement permitted at $S$ or $E$. For cap/floor notionals and dates come from the schedule. |
+| FX | `notional` is in `currency` and `notional_2` is in `currency_2`. A forward uses `long_first` or `short_first`. |
+| Basis rates | `basis_first` and `basis_second` identify the two indices in quote order. Use `receive_first` or `pay_first`. |
+| Equity and commodity | `quantity`, `unit_price` in trade currency, and `reference`. Set `risk_factor` to `volatility` or `variance` when the contract references that factor. Commodities also require `commodity_group` of `energy`, `metals`, `agriculture`, or `other`. Use `electricity=true` for electricity. |
+| Credit | `reference` and `credit_grade`. Use `AAA` through `CCC` in the Basel rating buckets for single names and `IG` or `SG` for indices. Linear CDS uses `buy_protection` or `sell_protection`. |
+| European options | `option_type` of `call` or `put`, `direction` of `buy` or `sell`, `underlying`, `strike`, and `expiry_years` ($T$). Rates and credit options require `settlement` of `cash` ($M=T$) or `physical` ($M=E$), with $T=S$. FX, equity, and commodity use $M=T$. Supply the applicable forward input for supervisory delta where appropriate. |
+| Cash digital | `digital_cash_option` uses the equity option convention with `cash_payout` in trade currency. |
+| Tranche and default basket | `cdo_tranche` requires `attachment` and `detachment` as fractions and uses an index-style reference. `nth_to_default` takes integer `default_order` and `basket_size` and uses the supplied credit risk grade. Use protection-buyer or protection-seller direction. |
+| Standalone premium treatment | Select `premium_treatment` of `sold_option_zero` or `protection_seller_cap` and include a payment schedule. A sold-option election requires `remaining_payment_obligation=false` and every premium paid upfront. |
+
+Exact product and direction codes are defined by `PRODUCTS` in [domain.py](../src/saccr/domain.py). Rates use `pay_fixed` or `receive_fixed` for IRS and FRA. Linear equity and commodities use `long` or `short`.
+
+## Netting sets and schedules
+
+Required set fields are `counterparty_id`, `netting_set_id`, and `enforceable_netting`. A set with `enforceable_netting=false` contains one trade. The default `margin` is `none`. Supported alternatives are `two_way`, `counterparty_posts` and `bank_posts`. Use signed `vm` and `nica` in reporting currency. Report counterparty `threshold` and `minimum_transfer` on sets with counterparty VM. Enter `estimated_mpor_days` and `remargin_days` in business days. The flag `hard_to_replace` and count `qualifying_disputes` reflect the CRE52 eligibility criteria as assessed outside the engine.
+
+Each option period supplies `trade_id`, `start_years`, `end_years`, `maturity_years`, `notional`, `underlying`, and `strike`. Periods can have different contractual notionals and non-overlapping accrual intervals. The latest payment date matches the parent maturity. The parent carries the book mark.
+
+Each premium row supplies `trade_id`, a positive `amount` in reporting currency, and `paid`. For zero-EAD sold options, the input election represents an upfront-paid premium outside a netting or margin agreement.

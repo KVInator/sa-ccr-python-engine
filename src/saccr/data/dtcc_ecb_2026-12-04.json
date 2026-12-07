@@ -1,0 +1,752 @@
+{
+  "as_of": "2026-12-04",
+  "reporting_currency": "USD",
+  "quantiles": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "sources": {
+    "dtcc_dashboard": "https://pddata.dtcc.com/ppd/cftcdashboard",
+    "dtcc_reports": [
+      {
+        "file": "CFTC_CUMULATIVE_COMMODITIES_2026_12_01.zip",
+        "sha256": "4839ffdd2888fb6fca5f52fa099650ebb60a26ffc5a43b829455e8adf94a5816",
+        "records": 6056,
+        "retained": 2369,
+        "excluded": {
+          "capped_notional": 44,
+          "currency_outside_snapshot": 435,
+          "invalid_or_missing_notional_or_expiry": 531,
+          "other_action_or_event": 2677
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_COMMODITIES_2026_12_02.zip",
+        "sha256": "cdd70a8e95ba33c178172241e7dc4376258104136628275f4614ff1579f2a3c4",
+        "records": 17199,
+        "retained": 2308,
+        "excluded": {
+          "capped_notional": 48,
+          "currency_outside_snapshot": 190,
+          "invalid_or_missing_notional_or_expiry": 545,
+          "other_action_or_event": 14108
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_COMMODITIES_2026_12_03.zip",
+        "sha256": "701c418febe2bccb0255b9bb1fe031f53d93be7623502cc55f7dacb299d74fbf",
+        "records": 8959,
+        "retained": 2223,
+        "excluded": {
+          "capped_notional": 49,
+          "currency_outside_snapshot": 413,
+          "invalid_or_missing_notional_or_expiry": 560,
+          "other_action_or_event": 5714
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_COMMODITIES_2026_12_04.zip",
+        "sha256": "40f8b0871e791da88fd6cfe3f6f581a60fa81fc5ad26b4be4cd27669b9659a0d",
+        "records": 6106,
+        "retained": 3007,
+        "excluded": {
+          "capped_notional": 27,
+          "currency_outside_snapshot": 363,
+          "invalid_or_missing_notional_or_expiry": 26,
+          "other_action_or_event": 2683
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_CREDITS_2026_12_01.zip",
+        "sha256": "fa2fef93870992d35ed2655850ae5bfaca5a95bddfa2569311c65a996a89dad6",
+        "records": 1903,
+        "retained": 1290,
+        "excluded": {
+          "capped_notional": 119,
+          "currency_outside_snapshot": 2,
+          "invalid_or_missing_notional_or_expiry": 1,
+          "other_action_or_event": 313,
+          "outside_proxy_families": 178
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_CREDITS_2026_12_02.zip",
+        "sha256": "772546bd3835b6710e5d44adf25192dbd38052e7a75c35adb1977192ab2380ea",
+        "records": 1818,
+        "retained": 1298,
+        "excluded": {
+          "capped_notional": 115,
+          "currency_outside_snapshot": 6,
+          "invalid_or_missing_notional_or_expiry": 1,
+          "other_action_or_event": 270,
+          "outside_proxy_families": 128
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_CREDITS_2026_12_03.zip",
+        "sha256": "39eea6274d47943aeeaada25bcd31896bb47a20bad7f2f83d97965736573ccc0",
+        "records": 1774,
+        "retained": 1277,
+        "excluded": {
+          "capped_notional": 105,
+          "currency_outside_snapshot": 4,
+          "other_action_or_event": 238,
+          "outside_proxy_families": 150
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_CREDITS_2026_12_04.zip",
+        "sha256": "43f0e2ebde2bb304827c1eaaae2acc17efdf0647f36c2c7981bcbb518159b957",
+        "records": 1607,
+        "retained": 1224,
+        "excluded": {
+          "capped_notional": 112,
+          "currency_outside_snapshot": 5,
+          "other_action_or_event": 179,
+          "outside_proxy_families": 87
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_EQUITIES_2026_12_01.zip",
+        "sha256": "9834d392f35660a611f52b5cc28e4edd190b91e2ddc3edcd5be12b750c05c417",
+        "records": 884675,
+        "retained": 217618,
+        "excluded": {
+          "capped_notional": 19,
+          "currency_outside_snapshot": 56038,
+          "invalid_or_missing_notional_or_expiry": 134990,
+          "other_action_or_event": 475488,
+          "outside_proxy_families": 522
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_EQUITIES_2026_12_02.zip",
+        "sha256": "1517bf93d6024304c12101243b3e5604807fb3c35a204878a364d61d3b9af671",
+        "records": 807433,
+        "retained": 204270,
+        "excluded": {
+          "capped_notional": 11,
+          "currency_outside_snapshot": 53230,
+          "invalid_or_missing_notional_or_expiry": 113414,
+          "other_action_or_event": 436004,
+          "outside_proxy_families": 504
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_EQUITIES_2026_12_03.zip",
+        "sha256": "35d257970d22cd8b82ab7e14c53f8bc82fdfca64560e93c93acdf77fc7dff1c0",
+        "records": 783100,
+        "retained": 192944,
+        "excluded": {
+          "capped_notional": 7,
+          "currency_outside_snapshot": 54574,
+          "invalid_or_missing_notional_or_expiry": 113353,
+          "other_action_or_event": 421734,
+          "outside_proxy_families": 488
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_EQUITIES_2026_12_04.zip",
+        "sha256": "27e4f2848d2103e5180c4b07d47c6600e43105cae2996fe66e6a89172845eede",
+        "records": 784288,
+        "retained": 204124,
+        "excluded": {
+          "capped_notional": 22,
+          "currency_outside_snapshot": 62150,
+          "invalid_or_missing_notional_or_expiry": 128389,
+          "other_action_or_event": 389164,
+          "outside_proxy_families": 439
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_FOREX_2026_12_01.zip",
+        "sha256": "a62ecd637b7b007d36f9f67aa68668df05aebc84d950ccfb4f3b09412d7d4d92",
+        "records": 63361,
+        "retained": 313,
+        "excluded": {
+          "capped_notional": 9,
+          "currency_outside_snapshot": 390,
+          "invalid_or_missing_notional_or_expiry": 55,
+          "other_action_or_event": 5633,
+          "outside_proxy_families": 56961
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_FOREX_2026_12_02.zip",
+        "sha256": "49733831d0e114b418fb2d3608a069b4ba2a0588a1d5b0c16065f9397f556c15",
+        "records": 55625,
+        "retained": 397,
+        "excluded": {
+          "capped_notional": 7,
+          "currency_outside_snapshot": 630,
+          "invalid_or_missing_notional_or_expiry": 39,
+          "other_action_or_event": 5220,
+          "outside_proxy_families": 49332
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_FOREX_2026_12_03.zip",
+        "sha256": "f63448ab700d98b13a7ecaaf989617fc400217b1a6d895105edac962b063dba2",
+        "records": 57995,
+        "retained": 387,
+        "excluded": {
+          "capped_notional": 3,
+          "currency_outside_snapshot": 356,
+          "invalid_or_missing_notional_or_expiry": 8,
+          "other_action_or_event": 5475,
+          "outside_proxy_families": 51766
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_FOREX_2026_12_04.zip",
+        "sha256": "b37147c32bf08077f82f5633cd7c08b503b3fe96c73d609166d1ac8dc61747cd",
+        "records": 55855,
+        "retained": 469,
+        "excluded": {
+          "capped_notional": 4,
+          "currency_outside_snapshot": 353,
+          "invalid_or_missing_notional_or_expiry": 4,
+          "other_action_or_event": 6344,
+          "outside_proxy_families": 48681
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_RATES_2026_12_01.zip",
+        "sha256": "df30db739183e50ad524de8a0542cf7fd7cf57ebde252d2f640dc5f36975acfa",
+        "records": 34310,
+        "retained": 14807,
+        "excluded": {
+          "capped_notional": 652,
+          "currency_outside_snapshot": 7416,
+          "other_action_or_event": 8695,
+          "outside_proxy_families": 2740
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_RATES_2026_12_02.zip",
+        "sha256": "368bd2182841166ff743852b6ea6d596a87fe84a92ca18be4bd2476458bfe2be",
+        "records": 26632,
+        "retained": 11518,
+        "excluded": {
+          "capped_notional": 436,
+          "currency_outside_snapshot": 6118,
+          "invalid_or_missing_notional_or_expiry": 2,
+          "other_action_or_event": 5993,
+          "outside_proxy_families": 2565
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_RATES_2026_12_03.zip",
+        "sha256": "870958e36b86b3efc5e4526c1177e5a317c5525686e6efb684c549e496016939",
+        "records": 26482,
+        "retained": 11147,
+        "excluded": {
+          "capped_notional": 353,
+          "currency_outside_snapshot": 5816,
+          "invalid_or_missing_notional_or_expiry": 1,
+          "other_action_or_event": 5657,
+          "outside_proxy_families": 3508
+        }
+      },
+      {
+        "file": "CFTC_CUMULATIVE_RATES_2026_12_04.zip",
+        "sha256": "596ad35536dca32b14707b30a1c82a746f6bb735241d4e709d5e4d435eca5c3c",
+        "records": 23074,
+        "retained": 11339,
+        "excluded": {
+          "capped_notional": 508,
+          "currency_outside_snapshot": 5148,
+          "other_action_or_event": 4579,
+          "outside_proxy_families": 1500
+        }
+      }
+    ],
+    "ecb_query": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD+GBP+JPY+CAD+CHF+AUD.EUR.SP00.A?startPeriod=2026-12-04&endPeriod=2026-12-04&format=csvdata",
+    "ecb_source_sha256": "d7b49aa103397d094bc8fdaaa7308732ed8d9d49763ad846c295835b1521902d"
+  },
+  "ecb_currency_per_eur": {
+    "EUR": 1.0,
+    "AUD": 1.6444,
+    "CAD": 1.5412,
+    "CHF": 0.9223,
+    "GBP": 0.83413,
+    "JPY": 173.95,
+    "USD": 1.0801
+  },
+  "reporting_per_currency": {
+    "AUD": 0.6568353198735101,
+    "CAD": 0.7008175447703089,
+    "CHF": 1.1710940041201345,
+    "EUR": 1.0801,
+    "GBP": 1.2948820927193603,
+    "JPY": 0.006209255533199196,
+    "USD": 1.0
+  },
+  "families": {
+    "commodity": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 5072,
+        "tenor_years": [
+          0.00548,
+          0.01644,
+          0.07397,
+          0.1589,
+          0.23014
+        ],
+        "usd_notional": [
+          13000.0,
+          53000.0,
+          200000.0,
+          780000.0,
+          3000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 3836,
+        "tenor_years": [
+          0.27945,
+          0.32055,
+          0.43014,
+          0.69041,
+          0.90137
+        ],
+        "usd_notional": [
+          14000.0,
+          59000.0,
+          181808.5,
+          620000.0,
+          2000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 988,
+        "tenor_years": [
+          1.0274,
+          1.07397,
+          1.32329,
+          1.91233,
+          2.49041
+        ],
+        "usd_notional": [
+          16760.45,
+          92000.0,
+          530000.0,
+          2000000.0,
+          7000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 10.0,
+        "count": 11,
+        "tenor_years": [
+          5.07671,
+          6.23014,
+          6.23014,
+          6.32603,
+          6.32603
+        ],
+        "usd_notional": [
+          2000000.0,
+          2000000.0,
+          3000000.0,
+          13000000.0,
+          35991698.0
+        ]
+      }
+    ],
+    "credit_index": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 16,
+        "tenor_years": [
+          0.04384,
+          0.04384,
+          0.04384,
+          0.04384,
+          0.04521
+        ],
+        "usd_notional": [
+          300000.0,
+          1650000.0,
+          59502500.0,
+          100000000.0,
+          205219000.0
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 9,
+        "tenor_years": [
+          0.29041,
+          0.29041,
+          0.54247,
+          0.54247,
+          0.79452
+        ],
+        "usd_notional": [
+          4960000.0,
+          51844800.0,
+          65000000.0,
+          72000000.0,
+          102000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 217,
+        "tenor_years": [
+          2.04658,
+          3.04658,
+          4.04658,
+          4.54521,
+          4.54521
+        ],
+        "usd_notional": [
+          1048060.0,
+          6000000.0,
+          19441800.0,
+          43204000.0,
+          108010000.0
+        ]
+      },
+      {
+        "max_tenor_years": 10.0,
+        "count": 4699,
+        "tenor_years": [
+          5.04658,
+          5.04658,
+          5.04658,
+          5.04658,
+          5.04658
+        ],
+        "usd_notional": [
+          4000000.0,
+          10000000.0,
+          25000000.0,
+          50000000.0,
+          100000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 100.0,
+        "count": 111,
+        "tenor_years": [
+          10.05205,
+          10.05205,
+          30.05205,
+          37.98356,
+          46.06575
+        ],
+        "usd_notional": [
+          4320400.0,
+          5000000.0,
+          10000000.0,
+          15000000.0,
+          73000000.0
+        ]
+      }
+    ],
+    "credit_single": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 23,
+        "tenor_years": [
+          0.03507,
+          0.1137,
+          0.13699,
+          0.2411,
+          0.24603
+        ],
+        "usd_notional": [
+          13600000.0,
+          26000000.0,
+          54005000.0,
+          130000000.0,
+          270000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 11,
+        "tenor_years": [
+          0.36164,
+          0.54247,
+          0.61096,
+          0.75479,
+          0.86301
+        ],
+        "usd_notional": [
+          40000000.0,
+          50502500.0,
+          100000000.0,
+          120000000.0,
+          130000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 3,
+        "tenor_years": [
+          1.21041,
+          1.22192,
+          1.2411,
+          2.9274,
+          3.93918
+        ],
+        "usd_notional": [
+          68000000.0,
+          80000000.0,
+          100000000.0,
+          145000000.0,
+          172000000.0
+        ]
+      }
+    ],
+    "equity": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 73064,
+        "tenor_years": [
+          0.08493,
+          0.08493,
+          0.09315,
+          0.10411,
+          0.19178
+        ],
+        "usd_notional": [
+          610.0,
+          2700.0,
+          13000.0,
+          49000.0,
+          160000.0
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 190555,
+        "tenor_years": [
+          0.49315,
+          0.67945,
+          0.90959,
+          0.99178,
+          0.99452
+        ],
+        "usd_notional": [
+          325.0,
+          1200.0,
+          6200.0,
+          30000.0,
+          120000.0
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 546093,
+        "tenor_years": [
+          1.08493,
+          1.08767,
+          1.48767,
+          4.86849,
+          4.9863
+        ],
+        "usd_notional": [
+          330.0,
+          1600.0,
+          9000.0,
+          44000.0,
+          150000.0
+        ]
+      },
+      {
+        "max_tenor_years": 10.0,
+        "count": 8500,
+        "tenor_years": [
+          5.00274,
+          5.00274,
+          5.00548,
+          5.09315,
+          5.09315
+        ],
+        "usd_notional": [
+          100.0,
+          500.0,
+          3600.0,
+          24000.0,
+          91000.0
+        ]
+      },
+      {
+        "max_tenor_years": 100.0,
+        "count": 744,
+        "tenor_years": [
+          10.00274,
+          10.00548,
+          10.00822,
+          10.00822,
+          10.00822
+        ],
+        "usd_notional": [
+          330.0,
+          1000.0,
+          4350.0,
+          18000.0,
+          110000.0
+        ]
+      }
+    ],
+    "fx": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 1302,
+        "tenor_years": [
+          0.0137,
+          0.03014,
+          0.03288,
+          0.08493,
+          0.14247
+        ],
+        "usd_notional": [
+          63871.37,
+          388836.0,
+          1988916.35,
+          11963851.07,
+          25764068.09
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 250,
+        "tenor_years": [
+          0.27671,
+          0.28219,
+          0.28219,
+          0.40274,
+          0.74411
+        ],
+        "usd_notional": [
+          85880.77,
+          282439.19,
+          1979034.41,
+          9945865.05,
+          42733965.05
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 14,
+        "tenor_years": [
+          1.00904,
+          1.01096,
+          1.11644,
+          2.0,
+          2.39973
+        ],
+        "usd_notional": [
+          509782.03,
+          2107285.95,
+          5293749.72,
+          13112251.26,
+          16140037.71
+        ]
+      }
+    ],
+    "rates": [
+      {
+        "max_tenor_years": 0.25,
+        "count": 1272,
+        "tenor_years": [
+          0.08493,
+          0.13425,
+          0.1589,
+          0.1863,
+          0.2411
+        ],
+        "usd_notional": [
+          50872710.0,
+          200000000.0,
+          756070000.0,
+          1836170000.0,
+          3000000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 1.0,
+        "count": 2775,
+        "tenor_years": [
+          0.28493,
+          0.39452,
+          0.53425,
+          0.86575,
+          0.99726
+        ],
+        "usd_notional": [
+          5000000.0,
+          30000000.0,
+          137935417.17,
+          864080000.0,
+          2160200000.0
+        ]
+      },
+      {
+        "max_tenor_years": 5.0,
+        "count": 13878,
+        "tenor_years": [
+          1.54795,
+          2.0137,
+          2.70548,
+          4.41918,
+          4.89589
+        ],
+        "usd_notional": [
+          1000000.0,
+          8103438.65,
+          44025991.15,
+          120000000.0,
+          260000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 10.0,
+        "count": 12702,
+        "tenor_years": [
+          5.0137,
+          5.03836,
+          6.8411,
+          9.04384,
+          9.86301
+        ],
+        "usd_notional": [
+          518448.0,
+          4320400.0,
+          23000000.0,
+          69923633.01,
+          160000000.0
+        ]
+      },
+      {
+        "max_tenor_years": 100.0,
+        "count": 18184,
+        "tenor_years": [
+          10.01644,
+          10.0411,
+          15.04932,
+          29.86575,
+          30.05479
+        ],
+        "usd_notional": [
+          721100.1,
+          4320400.0,
+          16000000.0,
+          45000000.0,
+          89648300.0
+        ]
+      }
+    ]
+  }
+}
