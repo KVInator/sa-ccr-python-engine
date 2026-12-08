@@ -91,3 +91,35 @@ def collateral_bridge(exposure: Exposure) -> list[Record]:
         },
         {"step": "Net collateral", "start": 0.0, "end": exposure.collateral, "kind": "Total"},
     ]
+
+
+def collateral_comparison_columns(currency: str) -> dict[str, str]:
+    return {
+        "case": "Collateral",
+        "gross": f"Gross ({currency})",
+        "haircut": "Applied haircut",
+        "recognised": f"Recognised ({currency})",
+        "replacement_cost": f"RC ({currency})",
+        "pfe": f"PFE ({currency})",
+        "final_ead": f"Final EAD ({currency})",
+        "ead_change": f"Change from cash ({currency})",
+    }
+
+
+def collateral_item_columns(currency: str) -> dict[str, str]:
+    return {
+        "exposure_view": "Exposure view",
+        "collateral_id": "Position",
+        "kind": "Kind",
+        "direction": "Direction",
+        "purpose": "Purpose",
+        "currency": "Collateral currency",
+        "exposure_currency": "Exposure currency",
+        "signed_gross": f"Signed gross ({currency})",
+        "haircut_days": "Scaling horizon (bd)",
+        "security_haircut_10d": "Security haircut (10 bd)",
+        "fx_haircut_10d": "FX haircut (10 bd)",
+        "applied_haircut": "Applied haircut",
+        "treatment": "Treatment",
+        "signed_adjusted": f"Signed recognised ({currency})",
+    }

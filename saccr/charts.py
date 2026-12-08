@@ -185,7 +185,7 @@ def collateral_comparison_chart(rows: Sequence[Record], currency: str) -> alt.La
     base = alt.Chart(alt.Data(values=list(rows))).encode(
         x=alt.X(
             "final_ead:Q",
-            axis=alt.Axis(format=".3s"),
+            axis=alt.Axis(format="~s", tickCount=7),
             title=f"Final EAD ({currency})",
             scale=alt.Scale(domain=[0, 1.18 * max(row["final_ead"] for row in rows)]),
         ),

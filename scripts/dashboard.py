@@ -5,27 +5,52 @@ from io import BytesIO
 import streamlit as st
 
 from saccr import InputError
-from saccr.charts import bridge_chart, concentration_chart, scenario_chart
+from saccr.charts import (
+    bridge_chart,
+    collateral_bridge_chart,
+    collateral_comparison_chart,
+    concentration_chart,
+    scenario_chart,
+)
+from saccr.collateral_study import CollateralCase, CollateralStudy, collateral_source
 from saccr.demo import DEMO_SEED, demo_source
 from saccr.io import OPTIONAL_FILES, REQUIRED_FILES, LoadedPortfolio, parse_portfolio
-from saccr.report import hedging_set_rows, summary_rows, trade_component_rows
+from saccr.report import collateral_rows, hedging_set_rows, summary_rows, trade_component_rows
 from saccr.scenarios import ExposureStudy, MarginShocks, Scenario, ScenarioRun
-from saccr.views import asset_addon_rows, exposure_bridge, ranked_counterparties, scenario_rows
+from saccr.views import (
+    asset_addon_rows,
+    collateral_bridge,
+    collateral_comparison_columns,
+    collateral_item_columns,
+    exposure_bridge,
+    ranked_counterparties,
+    scenario_rows,
+)
 
 
 def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:
     defaults = MarginShocks()
     with st.sidebar:
         st.header("Portfolio inputs")
-        mode = st.radio("Source", ("Published demo", "Custom demo", "Upload portfolio"))
+        mode = st.radio(
+            "Source", ("Published demo", "Collateral study", "Custom demo", "Upload portfolio")
+        )
         with st.form("portfolio"):
             if mode == "Custom demo":
                 counterparties = st.number_input("Counterparties", 1, 64, 12)
                 trades = st.number_input("Trades per counterparty", 8, 64, 32)
                 seed = st.number_input("Simulation seed", 0, 2**31 - 1, DEMO_SEED)
+            elif mode == "Collateral study":
+                case = st.selectbox(
+                    "Collateral case",
+                    tuple(CollateralCase),
+                    index=2,
+                    format_func=lambda item: item.label,
+                )
+                st.caption("One USD IRS and the same gross collateral in each case.")
             elif mode == "Upload portfolio":
                 st.caption(f"Required files: {', '.join(REQUIRED_FILES)}.")
-                st.caption(f"Optional schedules: {', '.join(OPTIONAL_FILES)}.")
+                st.caption(f"Optional inputs: {', '.join(OPTIONAL_FILES)}.")
                 uploads = st.file_uploader(
                     "Portfolio files", type=["csv", "json"], accept_multiple_files=True
                 )
@@ -48,6 +73,8 @@ def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:
                     source: LoadedPortfolio
                     if mode == "Custom demo":
                         source = demo_source(seed, counterparties, trades)
+                    elif mode == "Collateral study":
+                        source = collateral_source(case)
                     elif mode == "Upload portfolio":
                         files = {upload.name: upload.getvalue() for upload in uploads}
                         if len(files) != len(uploads):
@@ -188,6 +215,19 @@ def show_netting_sets(run: ScenarioRun, runs: tuple[ScenarioRun, ...], currency:
             "final_ead": f"Final EAD ({currency})",
         },
     )
+    if row.exposure.collateral_value.items:
+        with st.expander("Collateral reconciliation", expanded=True):
+            st.altair_chart(
+                collateral_bridge_chart(collateral_bridge(row.exposure), currency),
+                theme=None,
+                width="stretch",
+                height=290,
+            )
+            table(
+                collateral_rows(row),
+                formatted_collateral_columns(collateral_item_columns(currency)),
+            )
+            st.caption("The workbook includes both views and the original inventory hash.")
     with st.expander("Compare scenarios for this netting set"):
         show_scenarios(runs, currency, set_id)
     with st.expander("Hedging sets and trade components"):
@@ -209,6 +249,38 @@ def show_netting_sets(run: ScenarioRun, runs: tuple[ScenarioRun, ...], currency:
             },
             height=300,
         )
+
+
+def formatted_collateral_columns(columns: dict[str, str]) -> dict:
+    return {
+        key: st.column_config.NumberColumn(label, format="percent")
+        if "haircut" in key
+        else st.column_config.NumberColumn(label, format="localized")
+        if key
+        in (
+            "gross",
+            "recognised",
+            "replacement_cost",
+            "pfe",
+            "final_ead",
+            "ead_change",
+            "signed_gross",
+            "signed_adjusted",
+        )
+        else label
+        for key, label in columns.items()
+    }
+
+
+def show_collateral_comparison(shocks: MarginShocks, scenario: Scenario, currency: str) -> None:
+    report = CollateralStudy(shocks).rows(scenario)
+    st.caption(
+        "Synthetic USD interest-rate swap · Same mark, margin terms and gross collateral across cases."
+    )
+    st.altair_chart(
+        collateral_comparison_chart(report, currency), theme=None, width="stretch", height=210
+    )
+    table(report, formatted_collateral_columns(collateral_comparison_columns(currency)))
 
 
 def show_audit(study: ExposureStudy, run: ScenarioRun) -> None:
@@ -245,7 +317,7 @@ def main() -> None:
     fx = study.source.portfolio.fx
     currency = fx.reporting_currency
     st.caption(f"{mode} · Valuation date {fx.as_of} · Reporting currency {currency}")
-    if mode != "Upload portfolio":
+    if mode in ("Published demo", "Custom demo"):
         st.caption(
             "Trade sizes and tenors are informed by public reports. Holdings, marks and margin terms are simulated."
         )
@@ -255,7 +327,7 @@ def main() -> None:
     )
     run = choices[scenario]
     ead_change = run.ead - study.base.ead
-    a, b, c, d = st.columns(4, border=True)
+    a, b, c, d = st.columns((1.6, 1.6, 0.9, 0.9), border=True)
     a.metric("Final EAD", f"{currency} {run.ead:,.2f}")
     b.metric(
         "Change vs base", f"{currency} {ead_change:+,.2f}" if ead_change else f"{currency} 0.00"
@@ -263,9 +335,10 @@ def main() -> None:
     c.metric("Original trades", f"{len(run.portfolio.trades):,}")
     d.metric("Netting sets", f"{len(run.results):,}")
     st.caption(run.assumption)
-    portfolio, scenarios, netting, audit = st.tabs(
-        ("Portfolio", "Scenarios", "Netting sets", "Audit")
-    )
+    labels = ("Portfolio", "Scenarios", "Netting sets", "Audit")
+    if mode == "Collateral study":
+        labels = (*labels, "Collateral comparison")
+    portfolio, scenarios, netting, audit, *comparison = st.tabs(labels)
     with portfolio:
         show_portfolio(run, currency)
     with scenarios:
@@ -274,6 +347,9 @@ def main() -> None:
         show_netting_sets(run, runs, currency)
     with audit:
         show_audit(study, run)
+    if comparison:
+        with comparison[0]:
+            show_collateral_comparison(study.shocks, scenario, currency)
 
 
 if __name__ == "__main__":
