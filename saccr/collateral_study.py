@@ -33,32 +33,32 @@ def collateral_source(case: CollateralCase) -> LoadedPortfolio:
         "NS-1",
         "irs",
         "pay_fixed",
-        1_100_000,
-        1,
+        1_100_000.0,
+        1.0,
         "USD",
-        notional=10_000_000,
-        start_years=0,
-        end_years=1,
+        notional=10_000_000.0,
+        start_years=0.0,
+        end_years=1.0,
     )
     terms = NettingTerms(
         "CP-1",
         "NS-1",
         True,
         Margin.TWO_WAY,
-        threshold=100_000,
+        threshold=100_000.0,
         exposure_currency="USD",
     )
-    position = CollateralPosition("VM-1", "NS-1", "USD", "received", "vm", 1_000_000)
+    position = CollateralPosition("VM-1", "NS-1", "USD", "received", "vm", 1_000_000.0)
     if case is not CollateralCase.CASH:
         position = replace(
             position,
             kind="sovereign_bond",
             issuer="Synthetic sovereign",
             rating="AAA",
-            residual_maturity_years=2,
+            residual_maturity_years=2.0,
         )
     if case is CollateralCase.FX_BOND:
-        position = replace(position, currency="EUR", market_value=800_000)
+        position = replace(position, currency="EUR", market_value=800_000.0)
     portfolio = Portfolio(fx, (trade,), (terms,), collateral=(position,))
     return parse_portfolio(portfolio_files(portfolio))
 
