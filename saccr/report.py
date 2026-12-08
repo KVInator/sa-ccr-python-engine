@@ -129,6 +129,25 @@ def _views(item: NettingSetExposure) -> Iterable[tuple[Record, Exposure]]:
         )
 
 
+def collateral_rows(item: NettingSetExposure) -> Iterable[Record]:
+    """Show collateral inputs and recognised amounts separately for each exposure view."""
+    for key, exposure in _views(item):
+        for row in exposure.collateral_value.items:
+            yield {
+                **key,
+                **asdict(row.position),
+                "exposure_currency": row.exposure_currency,
+                "reporting_per_unit": row.reporting_per_unit,
+                "signed_gross": row.signed_gross,
+                "haircut_days": row.haircut_days,
+                "security_haircut_10d": row.security_haircut_10d,
+                "fx_haircut_10d": row.fx_haircut_10d,
+                "applied_haircut": row.applied_haircut,
+                "treatment": row.treatment,
+                "signed_adjusted": row.signed_adjusted,
+            }
+
+
 def trade_component_rows(exposure: Exposure) -> Iterable[Record]:
     return (_component(row) for row in exposure.trades)
 
@@ -200,6 +219,8 @@ def _write_workbook(
     _sheet(book, "Run", ({"field": key, "value": value} for key, value in metadata.items()))
     _sheet(book, "Counterparties", counterparty_rows(results))
     _sheet(book, "Netting Sets", summary_rows(results))
+    if portfolio.collateral:
+        _sheet(book, "Collateral", (row for item in results for row in collateral_rows(item)))
     _sheet(book, "Trades", (_trade_row(t) for t in portfolio.trades))
     _sheet(
         book,
