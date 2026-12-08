@@ -431,6 +431,13 @@ class PremiumPayment:
         require(type(self.paid) is bool, "premium payment status must be boolean")
 
 
+SOVEREIGN_RATINGS = (
+    ("AAA", "AA+", "AA", "AA-"),
+    ("A+", "A", "A-", "BBB+", "BBB", "BBB-"),
+    ("BB+", "BB", "BB-"),
+)
+
+
 @dataclass(frozen=True)
 class CollateralPosition:
     collateral_id: str
@@ -440,6 +447,10 @@ class CollateralPosition:
     purpose: str
     market_value: float
     segregated: bool = False
+    kind: str = "cash"
+    issuer: str | None = None
+    rating: str | None = None
+    residual_maturity_years: float | None = None
 
     def __post_init__(self) -> None:
         require(bool(self.collateral_id.strip()), "collateral_id is required")
@@ -453,6 +464,21 @@ class CollateralPosition:
         )
         require(type(self.segregated) is bool, "segregated must be boolean")
         require(not self.segregated or self.purpose == "independent", "segregation applies to ICA")
+        require(self.kind in ("cash", "sovereign_bond"), "kind must be cash or sovereign_bond")
+        if self.kind == "cash":
+            require(
+                self.issuer is self.rating is self.residual_maturity_years is None,
+                "cash cannot have bond terms",
+            )
+        else:
+            require(bool(self.issuer and self.issuer.strip()), "sovereign bond issuer is required")
+            require(
+                any(self.rating in bucket for bucket in SOVEREIGN_RATINGS),
+                "sovereign bond rating must be from AAA to BB-",
+            )
+            require(
+                positive(self.residual_maturity_years), "positive bond residual maturity required"
+            )
 
 
 @dataclass(frozen=True)

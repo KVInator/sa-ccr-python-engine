@@ -133,7 +133,7 @@ def _unique_by_id(items: Iterable[PortfolioRow], field: str) -> dict[str, Portfo
 
 
 class SaccrEngine:
-    """Evaluate a cash-collateral portfolio using the Basel CRE52 parameter set."""
+    """Evaluate a bilateral portfolio using the Basel CRE52 parameter set."""
 
     def calculate(self, portfolio: Portfolio) -> tuple[NettingSetExposure, ...]:
         try:
@@ -199,10 +199,16 @@ class SaccrEngine:
                     raise InputError(f"{trade.trade_id}: {exc}") from exc
             market_value = fsum(trade.market_value for trade in set_trades)
             mpor = self._mpor_days(terms, len(set_trades))
-            collateral = inventory.value(terms)
-            exposure = self._exposure(terms, market_value, components, mpor, collateral)
+            longest = max(trade.maturity_years for trade in set_trades)
+            exposure = self._exposure(
+                terms, market_value, components, mpor, inventory.value(terms, mpor, longest)
+            )
             unmargined = (
-                self._exposure(terms, market_value, components, None, collateral) if mpor else None
+                self._exposure(
+                    terms, market_value, components, None, inventory.value(terms, None, longest)
+                )
+                if mpor is not None
+                else None
             )
             ead = exposure.ead
             binding = None
