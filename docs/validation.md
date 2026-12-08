@@ -34,4 +34,26 @@ Under the MPOR shock, each margined set starts from its calculated effective MPO
 and adds the requested business days. Under the VM shock, only positive VM
 balances change. Re-running with zero extra days or 100% received VM reproduces
 base EAD. The dashboard, notebook and CLI export equal cell values for a matched
-scenario. [Reproduction commands](../README.md#reproduce-the-case-study)
+scenario. [Reproduction commands](../README.md#reproduce-the-portfolio-stresses)
+
+
+## Collateral inventory checks
+
+The matched fixture holds one USD 10m pay-fixed swap, one year of remaining
+maturity, a USD 1.1m mark and a USD 100,000 threshold. The independent check
+uses decimal arithmetic. The supervisory duration is
+$(1-\exp(-0.05))/0.05$. The rates factor is 0.5% and the margined maturity
+factor at 10 days is 0.3. Their product with the notional gives USD 14,631.17
+PFE in each case. The three recognised collateral values are USD 1m,
+USD 980,000 and USD 900,000, which imply RC of USD 100,000, USD 120,000 and
+USD 200,000. Applying alpha gives EAD of USD 160,483.64, USD 188,483.64
+and USD 300,483.64. The unmargined cap is checked independently using a
+maturity factor of 1 and a haircut scaling horizon of 259 business days.
+
+Run `python scripts/validate_collateral.py -v` from the installed checkout.
+The checks include sovereign rating and maturity buckets, FX mismatch,
+different horizons, bank-posted and segregated positions, binding caps,
+input validity, workbook hashes and conversion of every demo netting set
+from scalar to itemised cash. Cash migration preserves all netting-set
+EADs across the base, MPOR and received-VM scenarios.
+See [reproduction commands](../README.md#reproduce-the-collateral-study).

@@ -8,6 +8,7 @@ A portfolio is a directory of UTF-8 files. CSV rows use a header, a decimal poin
 | `fx_rates.csv` | `currency`, `reporting_per_unit`. Include the reporting currency at exactly one. |
 | `trades.csv` | One row per derivative contract |
 | `netting_sets.csv` | One row per legal netting set |
+| `collateral.csv` | Optional eligible cash and sovereign-bond positions by netting set |
 | `option_periods.csv` | Required for cap or floor trades |
 | `premium_payments.csv` | Required for a standalone premium treatment |
 
@@ -36,3 +37,27 @@ Required set fields are `counterparty_id`, `netting_set_id`, and `enforceable_ne
 Each option period supplies `trade_id`, `start_years`, `end_years`, `maturity_years`, `notional`, `underlying`, and `strike`. Periods can have different contractual notionals and non-overlapping accrual intervals. The latest payment date matches the parent maturity. The parent carries the book mark.
 
 Each premium row supplies `trade_id`, a positive `amount` in reporting currency, and `paid`. For zero-EAD sold options, the input election represents an upfront-paid premium outside a netting or margin agreement.
+
+## Collateral inventory
+
+Provide `exposure_currency` in `netting_sets.csv` for each inventory-backed set. Use the currency of its close-out exposure; `reporting_currency` only determines the unit of the results. Set scalar `vm` and `nica` to zero on that set. Other sets can use the original scalar inputs in reporting currency. Each collateral currency must have a rate in `fx_rates.csv`.
+
+| Column | Input |
+|---|---|
+| `collateral_id`, `netting_set_id` | Unique position identifier and an existing netting set |
+| `currency` | Currency of the position's gross market value |
+| `direction` | `received` or `posted`, from the bank's perspective |
+| `purpose` | `vm` or `independent` |
+| `market_value` | Nonnegative as-of value in collateral currency before haircut or FX conversion |
+| `segregated` | Optional boolean, default `false`. For independent collateral, indicates bankruptcy-remote segregation. |
+| `kind` | `cash` by default or `sovereign_bond` |
+| `issuer`, `rating`, `residual_maturity_years` | Required for a bond. Supply an eligible sovereign issuer, rating from `AAA` through `BB-`, and positive residual maturity. Leave blank for cash. |
+
+Only supply positions whose eligibility has been established. Gross market value is supplied directly, allowing the valuation source to account for settlement and price conventions. VM rows must have a direction permitted by the agreement. The received-VM stress scales received VM positions while keeping posted VM and independent collateral fixed.
+
+~~~csv
+collateral_id,netting_set_id,currency,direction,purpose,market_value,segregated,kind,issuer,rating,residual_maturity_years
+VM-1,NS-1,EUR,received,vm,800000,false,sovereign_bond,Synthetic sovereign,AAA,2
+~~~
+
+[Reproduce the matched fixtures](../README.md#reproduce-the-collateral-study)

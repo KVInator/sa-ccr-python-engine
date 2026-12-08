@@ -18,18 +18,29 @@ For each supported trade or option component, effective notional is $D_i = d_i \
 
 A quoted FX option price is expressed in units of the second currency per unit of the first. The sign of each trade is converted to the canonical pair after the supervisory delta is computed in the quoted orientation. Basis direction follows the same principle with the first and second rate indices. Volatility and variance trades take contractual notional as quantity and the referenced volatility or variance as the unit price, in compatible units.
 
-## Cash margin and caps
+## Collateral, margin and caps
 
-Let $V$ be the sum of original market values and $C$ be eligible net cash collateral. In this scope $C$ is signed NICA plus signed VM. Received collateral is positive. NICA is supplied as an eligible amount, with segregated cash posted by the bank already excluded.
+Let $V$ be the sum of original trade market values and $C$ be the sum of signed recognised VM and NICA. Received collateral enters positively and posted collateral enters negatively. Scalar balances are supplied after recognition. Inventory rows are valued by exposure view.
 
 - **Unmargined replacement cost** is `max(V - C, 0)`. An agreement under which only the bank posts VM is treated as unmargined. Its posted VM enters $C$ with a negative sign.
 - **Margined replacement cost** is `max(V - C, threshold + minimum transfer - NICA, 0)`.
 - **PFE** is aggregate add-on times the CRE52.23 multiplier. With floor $f=0.05$ and positive add-on $A$, the multiplier is $\min(1,f+(1-f)\exp((V-C)/(2(1-f)A)))$. A zero add-on gives zero PFE and a reported multiplier of one.
-- **EAD** is $1.4(RC+PFE)$. A margined set has a second exposure calculation using unmargined maturity factors and RC with its observed eligible cash collateral held fixed. The lower EAD applies.
+- **EAD** is $1.4(RC+PFE)$. A margined set has a second exposure calculation using unmargined maturity factors, RC and haircuts on the same collateral inventory. The lower EAD applies.
 - **Standalone premium treatments** are explicit choices. A qualifying sold option with all premium paid upfront and no remaining counterparty obligation can have zero EAD. Sold credit protection outside netting and margin can be capped at unpaid premium from the supplied schedule (CRE52.1 FAQs). An invalid election fails input validation.
 
-Supported margin inputs describe a single bilateral arrangement per set. Date generation, independent pricing, legal enforceability assessment, CCPs, non-cash haircuts, and jurisdiction-specific overlays are outside this calculation. Special cases such as asset-or-nothing digitals and Bermudan exercise schedules require a documented extension before use.
+Supported margin inputs describe a single bilateral arrangement per set. Date generation, independent pricing, legal enforceability assessment, CCPs, other collateral categories and jurisdiction-specific overlays are outside this calculation. Special cases such as asset-or-nothing digitals and Bermudan exercise schedules require a documented extension before use.
+
+### Supervisory haircuts
+
+For the supported ratings-based approach, the engine uses the CRE22.49 cash and sovereign schedules. An FX mismatch adds the CRE22.52 haircut of 8% at the ten-business-day reference horizon. The mismatch is against the close-out exposure currency. Conversion to reporting currency only determines the value on which the haircut is applied.
+
+The combined haircut is the sum of security and FX haircuts scaled by $\sqrt{d/10}$, capped at 100%. The margined view takes $d$ from the effective MPOR. The unmargined and cap views use $d=N_R+10-1$, with $N_R$ set to the longest trade maturity in business days, floored at one and capped at 250. This applies the CRE52.10 FAQ through CRE22.59 using the ten-day OTC minimum. The input maturity year fractions use 250 business days per year for this scaling.
+
+Reduce gross received collateral by the haircut and increase the absolute value of posted collateral by the haircut. The bank's posted bankruptcy-remote independent collateral has a zero contribution to NICA. Received independent collateral is eligible only to the extent established by the input assessment, including the right to seize it on default. [Basel CRE52](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/52/inforce/2023-01-01/published/2020-06-05) · [Basel CRE22](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/22/inforce/2023-01-01/published/2020-11-26)
 
 ## Reporting
 
 The Excel sheet `Trades` contains one row per market-value input. `Trade Exposures` has one row per risk component and exposure view. The `Subsets`, `Hedging Sets`, `Asset Classes`, and `Netting Sets` sheets follow the aggregation levels. Unmargined counterfactuals use the exposure view `unmargined_cap` and are visible alongside the base calculation. Option periods and premium cash flows have their own sheets. The run records the valuation date, currency, alpha, multiplier floor, and hashes of CLI or uploaded input files.
+
+
+For inventory-backed sets, the `Collateral` sheet reconciles gross market value, conversion rate, security and FX haircuts, holding period, treatment and signed recognised value. It includes the original inventory hash in `Run` and both calculation views when a cap applies to the set.
