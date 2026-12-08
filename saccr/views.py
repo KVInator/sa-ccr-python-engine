@@ -4,7 +4,7 @@ from collections import defaultdict
 from math import fsum
 
 from .domain import Asset
-from .engine import NettingSetExposure
+from .engine import Exposure, NettingSetExposure
 from .report import Record, counterparty_rows
 from .rules import ALPHA
 from .scenarios import ScenarioRun
@@ -71,4 +71,23 @@ def exposure_bridge(row: NettingSetExposure) -> list[Record]:
         {"step": "Pre-cap EAD", "start": 0.0, "end": exposure.ead, "kind": "Subtotal"},
         {"step": "Cap adjustment", "start": exposure.ead, "end": row.ead, "kind": "Adjustment"},
         {"step": "Final EAD", "start": 0.0, "end": row.ead, "kind": "Total"},
+    ]
+
+
+def collateral_bridge(exposure: Exposure) -> list[Record]:
+    """Reconcile signed gross collateral, haircut effects and excluded positions."""
+    items = exposure.collateral_value.items
+    gross = fsum(item.signed_gross for item in items)
+    haircut = fsum(-abs(item.signed_gross) * item.applied_haircut for item in items)
+    after_haircuts = fsum((gross, haircut))
+    return [
+        {"step": "Signed gross", "start": 0.0, "end": gross, "kind": "Subtotal"},
+        {"step": "Haircuts", "start": gross, "end": after_haircuts, "kind": "Adjustment"},
+        {
+            "step": "Segregation",
+            "start": after_haircuts,
+            "end": exposure.collateral,
+            "kind": "Adjustment",
+        },
+        {"step": "Net collateral", "start": 0.0, "end": exposure.collateral, "kind": "Total"},
     ]

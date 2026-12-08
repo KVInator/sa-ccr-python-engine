@@ -116,8 +116,12 @@ def concentration_chart(rows: Sequence[Record], currency: str, limit: int = 12) 
     )
 
 
-def bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
-    maximum = max(row["end"] for row in rows) or 1
+def _waterfall(
+    rows: Sequence[Record], currency: str, *, title: str, subtitle: str, axis_title: str
+) -> alt.LayerChart:
+    low = min(0, *(min(row["start"], row["end"]) for row in rows))
+    high = max(0, *(max(row["start"], row["end"]) for row in rows))
+    span = high - low or 1
     base = (
         alt.Chart(alt.Data(values=list(rows)))
         .transform_calculate(
@@ -134,10 +138,10 @@ def bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
             ),
         )
     )
-    height = alt.Scale(domain=[0, maximum * 1.22])
+    height = alt.Scale(domain=[low - 0.1 * span if low < 0 else 0, high + 0.22 * span])
     bars = base.mark_bar(size=37, cornerRadius=2).encode(
         y=alt.Y(
-            "start:Q", title=f"Exposure ({currency})", axis=alt.Axis(format=".3s"), scale=height
+            "start:Q", title=f"{axis_title} ({currency})", axis=alt.Axis(format=".3s"), scale=height
         ),
         y2="end:Q",
         color=alt.Color(
@@ -154,9 +158,50 @@ def bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
         ],
     )
     labels = base.mark_text(dy=-9).encode(y=alt.Y("label_top:Q", scale=height), text="label:N")
+    return _style(bars + labels, title, subtitle, 225)
+
+
+def bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
+    return _waterfall(
+        rows,
+        currency,
+        axis_title="Exposure",
+        title="From RC and PFE to final exposure",
+        subtitle="The first two bars show contributions after applying alpha. The cap can reduce their sum.",
+    )
+
+
+def collateral_bridge_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
+    return _waterfall(
+        rows,
+        currency,
+        axis_title="Collateral",
+        title="From gross collateral to recognised collateral",
+        subtitle="Amounts are signed from the bank's perspective.",
+    )
+
+
+def collateral_comparison_chart(rows: Sequence[Record], currency: str) -> alt.LayerChart:
+    base = alt.Chart(alt.Data(values=list(rows))).encode(
+        x=alt.X(
+            "final_ead:Q",
+            axis=alt.Axis(format=".3s"),
+            title=f"Final EAD ({currency})",
+            scale=alt.Scale(domain=[0, 1.18 * max(row["final_ead"] for row in rows)]),
+        ),
+        y=alt.Y("case:N", sort=[row["case"] for row in rows], title=None),
+    )
+    bars = base.mark_bar(color=TEAL, cornerRadiusEnd=3, size=21).encode(
+        tooltip=[
+            alt.Tooltip("case:N", title="Collateral"),
+            alt.Tooltip("haircut:Q", title="Applied haircut", format=".2%"),
+            alt.Tooltip("final_ead:Q", title=f"Final EAD ({currency})", format=",.2f"),
+        ]
+    )
+    labels = base.mark_text(align="left", dx=7).encode(text=alt.Text("final_ead:Q", format=",.0f"))
     return _style(
         bars + labels,
-        "From RC and PFE to final exposure",
-        "The first two bars show contributions after applying alpha. The cap can reduce their sum.",
-        225,
+        "Final EAD by collateral posted by the counterparty",
+        "Same trade, mark and margin agreement in all three cases.",
+        120,
     )
