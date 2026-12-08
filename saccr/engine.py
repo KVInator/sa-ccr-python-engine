@@ -7,6 +7,7 @@ from math import fsum, hypot, isfinite, sqrt
 from typing import TypeVar
 
 from . import rules
+from .collateral import CollateralInventory, CollateralValue
 from .domain import (
     Asset,
     InputError,
@@ -92,7 +93,7 @@ class HedgeExposure:
 @dataclass(frozen=True)
 class Exposure:
     market_value: float
-    collateral: float
+    collateral_value: CollateralValue
     replacement_cost: float
     asset_addons: tuple[tuple[Asset, float], ...]
     addon: float
@@ -103,6 +104,10 @@ class Exposure:
     trades: tuple[TradeExposure, ...]
     subsets: tuple[SubsetExposure, ...]
     hedges: tuple[HedgeExposure, ...]
+
+    @property
+    def collateral(self) -> float:
+        return self.collateral_value.net
 
 
 @dataclass(frozen=True)
@@ -140,6 +145,7 @@ class SaccrEngine:
         require(bool(portfolio.trades), "portfolio must contain at least one trade")
         by_trade = _unique_by_id(portfolio.trades, "trade_id")
         by_set = _unique_by_id(portfolio.netting_sets, "netting_set_id")
+        inventory = CollateralInventory(portfolio.collateral, by_set, portfolio.fx)
         trades: dict[str, list[Trade]] = defaultdict(list)
         periods: dict[str, list[OptionPeriod]] = defaultdict(list)
         premiums: dict[str, list[PremiumPayment]] = defaultdict(list)
@@ -193,8 +199,11 @@ class SaccrEngine:
                     raise InputError(f"{trade.trade_id}: {exc}") from exc
             market_value = fsum(trade.market_value for trade in set_trades)
             mpor = self._mpor_days(terms, len(set_trades))
-            exposure = self._exposure(terms, market_value, components, mpor)
-            unmargined = self._exposure(terms, market_value, components, None) if mpor else None
+            collateral = inventory.value(terms)
+            exposure = self._exposure(terms, market_value, components, mpor, collateral)
+            unmargined = (
+                self._exposure(terms, market_value, components, None, collateral) if mpor else None
+            )
             ead = exposure.ead
             binding = None
             if unmargined and unmargined.ead < ead:
@@ -495,6 +504,7 @@ class SaccrEngine:
         market_value: float,
         components: list[TradeExposure],
         mpor_days: int | None,
+        collateral: CollateralValue,
     ) -> Exposure:
         trades = []
         for row in components:
@@ -515,11 +525,10 @@ class SaccrEngine:
             for asset in Asset
         )
         addon = fsum(value for _, value in asset_addons)
-        collateral = terms.collateral
-        unsecured_value = market_value - collateral
+        unsecured_value = market_value - collateral.net
         rc = max(unsecured_value, 0.0)
         if mpor_days is not None:
-            rc = max(rc, terms.threshold + terms.minimum_transfer - terms.nica)
+            rc = max(rc, terms.threshold + terms.minimum_transfer - collateral.nica)
         multiplier = rules.multiplier(unsecured_value, addon)
         pfe = addon * multiplier
         ead = rules.ALPHA * (rc + pfe)

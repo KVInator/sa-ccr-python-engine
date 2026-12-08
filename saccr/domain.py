@@ -142,6 +142,7 @@ class NettingTerms:
     remargin_days: int = 1
     hard_to_replace: bool = False
     qualifying_disputes: int = 0
+    exposure_currency: str | None = None
 
     def __post_init__(self) -> None:
         require(
@@ -149,6 +150,10 @@ class NettingTerms:
             "counterparty and netting set identifiers are required",
         )
         require(isinstance(self.margin, Margin), "invalid margin arrangement")
+        require(
+            self.exposure_currency is None or currency_code(self.exposure_currency),
+            "invalid exposure_currency",
+        )
         require(
             type(self.enforceable_netting) is bool and type(self.hard_to_replace) is bool,
             "netting and replacement flags must be boolean",
@@ -427,6 +432,30 @@ class PremiumPayment:
 
 
 @dataclass(frozen=True)
+class CollateralPosition:
+    collateral_id: str
+    netting_set_id: str
+    currency: str
+    direction: str
+    purpose: str
+    market_value: float
+    segregated: bool = False
+
+    def __post_init__(self) -> None:
+        require(bool(self.collateral_id.strip()), "collateral_id is required")
+        require(bool(self.netting_set_id.strip()), "netting_set_id is required")
+        require(currency_code(self.currency), "invalid collateral currency")
+        require(self.direction in ("received", "posted"), "direction must be received or posted")
+        require(self.purpose in ("vm", "independent"), "purpose must be vm or independent")
+        require(
+            isfinite(self.market_value) and self.market_value >= 0,
+            "invalid collateral market_value",
+        )
+        require(type(self.segregated) is bool, "segregated must be boolean")
+        require(not self.segregated or self.purpose == "independent", "segregation applies to ICA")
+
+
+@dataclass(frozen=True)
 class Portfolio:
     fx: FxSnapshot
     trades: tuple[Trade, ...]
@@ -434,6 +463,7 @@ class Portfolio:
     option_periods: tuple[OptionPeriod, ...] = ()
     premium_payments: tuple[PremiumPayment, ...] = ()
     rate_shifts: Mapping[str, float] = field(default_factory=dict)
+    collateral: tuple[CollateralPosition, ...] = ()
 
     def __post_init__(self) -> None:
         for currency, shift in self.rate_shifts.items():

@@ -1,4 +1,4 @@
-"""Recalculate a fixed book under independent cash-margin stresses."""
+"""Recalculate a fixed book under independent margin stresses."""
 
 from __future__ import annotations
 
@@ -90,6 +90,7 @@ class ExposureStudy:
         if scenario is Scenario.BASE:
             return self.base
         portfolio = self.source.portfolio
+        positions = portfolio.collateral
         if scenario is Scenario.MPOR:
             # Use calculated MPOR so supervisory floors apply before the stress.
             mpor = {
@@ -112,7 +113,15 @@ class ExposureStudy:
                 replace(terms, vm=terms.vm * retained) if terms.vm > 0 else terms
                 for terms in portfolio.netting_sets
             )
-        return self._calculate(replace(portfolio, netting_sets=terms), scenario)
+            positions = tuple(
+                replace(position, market_value=position.market_value * retained)
+                if position.purpose == "vm" and position.direction == "received"
+                else position
+                for position in positions
+            )
+        return self._calculate(
+            replace(portfolio, netting_sets=terms, collateral=positions), scenario
+        )
 
     def compare(self) -> tuple[ScenarioRun, ...]:
         return tuple(self.run(scenario) for scenario in Scenario)

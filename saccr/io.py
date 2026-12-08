@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from typing import TypeVar, get_args, get_type_hints
 
 from .domain import (
+    CollateralPosition,
     FxSnapshot,
     InputError,
     Margin,
@@ -27,12 +28,13 @@ from .domain import (
 )
 
 REQUIRED_FILES = ("portfolio.json", "fx_rates.csv", "trades.csv", "netting_sets.csv")
-OPTIONAL_FILES = ("option_periods.csv", "premium_payments.csv")
+OPTIONAL_FILES = ("option_periods.csv", "premium_payments.csv", "collateral.csv")
 TABLE_TYPES = {
     "trades.csv": Trade,
     "netting_sets.csv": NettingTerms,
     "option_periods.csv": OptionPeriod,
     "premium_payments.csv": PremiumPayment,
+    "collateral.csv": CollateralPosition,
 }
 Row = TypeVar("Row")
 
@@ -135,6 +137,7 @@ def parse_portfolio(files: Mapping[str, bytes]) -> LoadedPortfolio:
         tables["option_periods.csv"],
         tables["premium_payments.csv"],
         shifts,
+        collateral=tables["collateral.csv"],
     )
     hashes = {
         name: hashlib.sha256(files[name]).hexdigest()
@@ -154,8 +157,8 @@ def load_portfolio(directory: Path) -> LoadedPortfolio:
     )
 
 
-def _csv_bytes(model: type, rows: tuple) -> bytes:
-    columns = [field.name for field in fields(model)]
+def _csv_bytes(model: type, rows: tuple, *, omit: tuple[str, ...] = ()) -> bytes:
+    columns = [field.name for field in fields(model) if field.name not in omit]
     buffer = StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(columns)
@@ -197,7 +200,11 @@ def portfolio_files(portfolio: Portfolio) -> dict[str, bytes]:
         ("netting_sets.csv", NettingTerms, portfolio.netting_sets),
         ("option_periods.csv", OptionPeriod, portfolio.option_periods),
         ("premium_payments.csv", PremiumPayment, portfolio.premium_payments),
+        ("collateral.csv", CollateralPosition, portfolio.collateral),
     ):
         if rows or name in REQUIRED_FILES:
-            files[name] = _csv_bytes(model, rows)
+            omit = ()
+            if model is NettingTerms and all(row.exposure_currency is None for row in rows):
+                omit = ("exposure_currency",)
+            files[name] = _csv_bytes(model, rows, omit=omit)
     return files
