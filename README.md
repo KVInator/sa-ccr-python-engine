@@ -1,12 +1,34 @@
 # SA-CCR Python Engine
 
+How much does legal netting change exposure at default (EAD)? On two synthetic USD swaps with **USD 60,000 net cash received**, EAD is **USD 44,386.91** under one legal set and **USD 176,118.62** when two legal sets share one margin agreement. Both the loss of close-out offsets and the change in potential future exposure (PFE) matter.
+
+![Scaled replacement cost and potential future exposure across seven arrangements](docs/figures/agreements.png)
+
+[Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md)
+
+## Legal sets and margin agreements
+
+The one-year USD 12m pay-fixed swap has a +120,000 mark. The USD 4m receive-fixed swap has a −40,000 mark. All amounts below are USD. Positive cash represents collateral received. The first four rows use one legal set. The final three use two legal sets sharing a single agreement.
+
+| Arrangement | Net cash | Replacement cost | PFE | Final EAD |
+|---|---:|---:|---:|---:|
+| One agreement, 10 days | 60,000 | 20,000 | 11,704.94 | 44,386.91 |
+| Two agreements, 10 / 10 days | 60,000 | 20,000 | 11,704.94 | 44,386.91 |
+| Two agreements, 10 / 20 days | 60,000 | 20,000 | 25,834.05 | 64,167.67 |
+| Receive-fixed swap uncovered | 60,000 | 20,000 | 37,065.64 | 79,891.89 |
+| Shared, received | 60,000 | 60,000 | 65,799.01 | 176,118.62 |
+| Shared, posted | −20,000 | 120,000 | 70,304.57 | 266,426.40 |
+| Shared, excess posted | −60,000 | 140,000 | 78,032.92 | 305,246.09 |
+
+**Why the first two rows match.** Trades with the same effective margin period of risk (MPOR) still hedge within one legal set. Moving the second agreement to 20 business days separates the add-ons. The change raises EAD by USD 19,780.75 with replacement cost unchanged.
+
+**Why the fifth row jumps.** The negative mark no longer reduces the positive mark at close-out. Each legal set also uses an unmargined add-on and its own multiplier. The shared balance enters replacement cost once. [Allocation policy](docs/methodology.md#margin-agreements) · [Hand checks](docs/validation.md#margin-agreement-checks) · [Input files](docs/input-format.md#explicit-agreement-books)
+
+## Matched collateral study
+
 On a fixed USD interest-rate swap, replacing USD 1m of cash variation margin with the same gross value of eligible bonds raises exposure at default (EAD) by **USD 28,000** for a USD bond and **USD 140,000** for an EUR bond. The difference comes from supervisory security and FX haircuts.
 
 ![Final EAD in USD for matched cash, USD sovereign bond and EUR sovereign bond collateral](docs/figures/collateral-comparison.png)
-
-[Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md)
-
-## Matched collateral study
 
 Each case has one synthetic one-year USD 10m swap, a USD 1.1m mark, the same two-way agreement and a 10-business-day margin period of risk (MPOR). The two bonds have AAA ratings and two years of residual maturity. The EUR bond's gross value is converted at a fixed synthetic rate of USD 1.25 per EUR.
 
@@ -56,6 +78,18 @@ source .venv/bin/activate
 python -m pip install -e ".[app,notebook]"
 ~~~
 
+Reproduce the seven rows and export the shared-receipt audit. The second command prints **Portfolio EAD USD 176,118.62** and writes the workbook and a new input directory.
+
+~~~bash
+python scripts/agreement_sensitivity.py --figure docs/figures/agreements.png
+saccr agreements --case received --output-dir scratch/shared --output scratch/shared.xlsx
+saccr agreements --portfolio scratch/shared --output scratch/replay.xlsx
+python scripts/validate_agreements.py -v
+python scripts/validate_collateral.py -v
+~~~
+
+Select **Margin agreements** in the dashboard or use section 7 of the notebook. Both show trade coverage, collateral balances, group multipliers and the governing exposure. Choose **Portfolio stresses** for the larger simulated book.
+
 Start Streamlit or open the notebook in JupyterLab. The app and notebook can also be installed independently with the corresponding extra.
 
 ~~~bash
@@ -96,7 +130,7 @@ python scripts/portfolio_sensitivity.py --portfolio scratch/demo --figure docs/f
 
 ## Model scope and validation
 
-The engine implements bilateral Basel SA-CCR with **one margin arrangement per legal netting set**. It accepts signed cash balances or an inventory of eligible cash and sovereign bonds under the ratings-based haircut approach. The input supplies marks, FX rates, eligible collateral and legally recognised netting. [Conventions and scope](docs/methodology.md)
+The engine implements bilateral Basel SA-CCR with single, split and shared margin agreements under CRE52.74–.76. It accepts signed cash balances or an inventory of eligible cash and sovereign bonds under the ratings-based haircut approach. The input supplies marks, FX rates, eligible collateral and legally recognised netting. [Conventions and scope](docs/methodology.md)
 
 | Asset class | Supported products |
 |---|---|
@@ -106,7 +140,7 @@ The engine implements bilateral Basel SA-CCR with **one margin arrangement per l
 | Equity | Forwards, swaps, index swaps, European and cash-or-nothing single-name options |
 | Commodities | Forwards, swaps and European options across four hedging groups |
 
-The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next extension is the margin-agreement hierarchy. [Roadmap](docs/roadmap.md)
+The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next milestone compares matched portfolios against a second implementation. [Roadmap](docs/roadmap.md)
 
 | Directory | Contents |
 |---|---|
