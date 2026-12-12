@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
-from math import fsum, isfinite
+from math import fsum, isclose, isfinite
 
 from . import rules
 from .collateral import CollateralInventory, CollateralValue
@@ -193,6 +193,12 @@ class AgreementEngine(SaccrEngine):
             risk = self._addon_risk(row.components, None)
             multiplier = 1.0 if allocation is None else rules.multiplier(v - allocation, risk.addon)
             groups.append(AddonGroup(row.terms.netting_set_id, risk, v, multiplier, allocation))
+        if -c <= negative:
+            allocated = fsum(g.allocated for g in groups)
+            require(
+                isclose(c, allocated, rel_tol=1e-12, abs_tol=1e-9),
+                "shared collateral does not reconcile",
+            )
         return AgreementExposure(
             "Agreement " + agreement.netting_set_id,
             {agreement.netting_set_id: balance},

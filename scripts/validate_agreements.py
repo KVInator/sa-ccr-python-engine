@@ -116,6 +116,12 @@ class AgreementChecks(unittest.TestCase):
         with self.assertRaises(InputError):
             parse_portfolio(agreement_files(b))
 
+    def test_require_explicit_coverage_column(self):
+        files = agreement_files(agreement_source(Case.MIXED).book)
+        files["memberships.csv"] = b"trade_id\nPay\nReceive\n"
+        with self.assertRaisesRegex(InputError, "agreement_id"):
+            parse_agreements(files)
+
     def test_inventory_cap_and_legacy_parity(self):
         b = agreement_source(Case.SINGLE).book
         position = replace(

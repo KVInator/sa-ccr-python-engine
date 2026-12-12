@@ -67,6 +67,8 @@ def _record_rows(name: str, content: bytes, model: type[Row]) -> tuple[Row, ...]
     table = csv.DictReader(StringIO(content.decode("utf-8-sig")), strict=True)
     columns = table.fieldnames or []
     require(len(columns) == len(set(columns)), f"{name}: duplicate header")
+    if model is Membership:
+        required.add("agreement_id")
     unknown, missing = set(columns) - hints.keys(), required - set(columns)
     require(
         not unknown and not missing,
@@ -83,7 +85,9 @@ def _record_rows(name: str, content: bytes, model: type[Row]) -> tuple[Row, ...]
             parsed = {}
             for key, value in raw.items():
                 value = value.strip()
-                if value == "" and key not in required:
+                if value == "" and (
+                    key not in required or (model is Membership and key == "agreement_id")
+                ):
                     continue
                 try:
                     parser = _bool if parsers[key] is bool else parsers[key]
@@ -236,7 +240,7 @@ class AgreementSource:
 
 def _owner_header(data: bytes, source: str, target: str) -> bytes:
     """Reuse validated terms and positions with a distinct agreement ownership key."""
-    header, sep, body = data.decode("utf-8-sig").partition(chr(10))
+    header, sep, body = data.decode("utf-8-sig").partition("\n")
     columns = next(csv.reader([header], strict=True))
     require(source in columns and target not in columns, f"expected {source} ownership column")
     return (",".join(target if x == source else x for x in columns) + sep + body).encode()
