@@ -91,6 +91,15 @@ class HedgeExposure:
 
 
 @dataclass(frozen=True)
+class AddonRisk:
+    trades: tuple[TradeExposure, ...]
+    subsets: tuple[SubsetExposure, ...]
+    hedges: tuple[HedgeExposure, ...]
+    asset_addons: tuple[tuple[Asset, float], ...]
+    addon: float
+
+
+@dataclass(frozen=True)
 class Exposure:
     market_value: float
     collateral_value: CollateralValue
@@ -536,6 +545,36 @@ class SaccrEngine:
         mpor_days: int | None,
         collateral: CollateralValue,
     ) -> Exposure:
+        risk = SaccrEngine._addon_risk(components, mpor_days)
+        addon = risk.addon
+        unsecured_value = market_value - collateral.net
+        rc = max(unsecured_value, 0.0)
+        if mpor_days is not None:
+            rc = max(rc, terms.threshold + terms.minimum_transfer - collateral.nica)
+        multiplier = rules.multiplier(unsecured_value, addon)
+        pfe = addon * multiplier
+        ead = rules.ALPHA * (rc + pfe)
+        require(
+            isfinite(unsecured_value) and isfinite(ead),
+            f"{terms.netting_set_id}: exposure overflow",
+        )
+        return Exposure(
+            market_value,
+            collateral,
+            rc,
+            risk.asset_addons,
+            addon,
+            multiplier,
+            pfe,
+            ead,
+            mpor_days,
+            risk.trades,
+            risk.subsets,
+            risk.hedges,
+        )
+
+    @staticmethod
+    def _addon_risk(components: list[TradeExposure], mpor_days: int | None) -> AddonRisk:
         trades = []
         for row in components:
             factor = rules.maturity_factor(row.maturity_years, mpor_days)
@@ -555,31 +594,7 @@ class SaccrEngine:
             for asset in Asset
         )
         addon = fsum(value for _, value in asset_addons)
-        unsecured_value = market_value - collateral.net
-        rc = max(unsecured_value, 0.0)
-        if mpor_days is not None:
-            rc = max(rc, terms.threshold + terms.minimum_transfer - collateral.nica)
-        multiplier = rules.multiplier(unsecured_value, addon)
-        pfe = addon * multiplier
-        ead = rules.ALPHA * (rc + pfe)
-        require(
-            isfinite(unsecured_value) and isfinite(ead),
-            f"{terms.netting_set_id}: exposure overflow",
-        )
-        return Exposure(
-            market_value,
-            collateral,
-            rc,
-            asset_addons,
-            addon,
-            multiplier,
-            pfe,
-            ead,
-            mpor_days,
-            tuple(trades),
-            subsets,
-            hedges,
-        )
+        return AddonRisk(tuple(trades), subsets, hedges, asset_addons, addon)
 
     @staticmethod
     def _aggregate(

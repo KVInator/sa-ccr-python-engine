@@ -7,7 +7,7 @@ from math import fsum, isfinite
 from . import rules
 from .collateral import CollateralInventory, CollateralValue
 from .domain import CollateralPosition, InputError, NettingTerms, Portfolio, require
-from .engine import Exposure, LegalSet, SaccrEngine, _unique_by_id
+from .engine import AddonRisk, Exposure, LegalSet, SaccrEngine, _unique_by_id
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,9 @@ class AgreementBook:
 @dataclass(frozen=True)
 class AddonGroup:
     name: str
-    risk: Exposure
+    risk: AddonRisk
+    market_value: float
+    multiplier: float | None = None
     allocated: float | None = None
 
 
@@ -126,13 +128,18 @@ class AgreementEngine(SaccrEngine):
         longest = max(t.maturity_years for t in row.trades)
         days = {k: self._mpor_days(a, len(row.trades)) for k, a in agreements.items()}
         balances = {k: inventory.value(a, days[k], longest) for k, a in agreements.items()}
+        marks = defaultdict(list)
+        for t in row.trades:
+            marks[days.get(membership[t.trade_id])].append(t.market_value)
+        marks = {k: fsum(v) for k, v in marks.items()}
         partitions = defaultdict(list)
         for component in row.components:
             partitions[days.get(membership[component.trade_id])].append(component)
         groups = tuple(
             AddonGroup(
                 f"{d} bd" if d else "Unmargined",
-                self._exposure(row.terms, 0.0, partitions[d], d, CollateralValue(0, 0)),
+                self._addon_risk(partitions[d], d),
+                marks[d],
             )
             for d in sorted(partitions, key=lambda x: x or 0)
         )
@@ -183,24 +190,14 @@ class AgreementEngine(SaccrEngine):
                 allocation = c * (max(-v, 0.0) / negative)
             else:
                 allocation = None
-            risk = self._exposure(
-                row.terms, v, row.components, None, CollateralValue(allocation or 0.0, 0.0)
-            )
-            if allocation is None:
-                from dataclasses import replace
-
-                risk = replace(
-                    risk,
-                    multiplier=1.0,
-                    pfe=risk.addon,
-                    ead=rules.ALPHA * (risk.replacement_cost + risk.addon),
-                )
-            groups.append(AddonGroup(row.terms.netting_set_id, risk, allocation))
+            risk = self._addon_risk(row.components, None)
+            multiplier = 1.0 if allocation is None else rules.multiplier(v - allocation, risk.addon)
+            groups.append(AddonGroup(row.terms.netting_set_id, risk, v, multiplier, allocation))
         return AgreementExposure(
             "Agreement " + agreement.netting_set_id,
             {agreement.netting_set_id: balance},
             tuple(groups),
             rc,
             None,
-            fsum(g.risk.pfe for g in groups),
+            fsum(g.multiplier * g.risk.addon for g in groups),
         )
