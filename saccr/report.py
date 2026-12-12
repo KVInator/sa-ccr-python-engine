@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict
 from itertools import chain
 from math import fsum
@@ -296,14 +296,20 @@ def export_workbook(
     scenario: Mapping[str, CellValue] | None = None,
 ) -> None:
     """Write an audit workbook. Path outputs are replaced only after a complete write."""
+    write_atomic(
+        target, lambda stage: _write_workbook(stage, portfolio, results, source_hashes, scenario)
+    )
+
+
+def write_atomic(target: Path | BinaryIO, write: Callable[[Path | BinaryIO], None]) -> None:
     if not isinstance(target, Path):
-        _write_workbook(target, portfolio, results, source_hashes, scenario)
+        write(target)
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(prefix=".saccr-", suffix=".xlsx", dir=target.parent, delete=False) as f:
         stage = Path(f.name)
     try:
-        _write_workbook(stage, portfolio, results, source_hashes, scenario)
+        write(stage)
         stage.replace(target)
     finally:
         stage.unlink(missing_ok=True)

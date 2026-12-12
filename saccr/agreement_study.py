@@ -1,14 +1,19 @@
 """Matched swaps under different legal and margin relationships."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date
 from enum import Enum
 from math import fsum
+from pathlib import Path
+from typing import BinaryIO
+
+from openpyxl import Workbook
 
 from .agreements import AgreementBook, AgreementEngine, Membership
 from .domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
 from .io import AgreementSource, agreement_files, parse_agreements
-from .report import Record
+from .report import Record, _component, _sheet, write_atomic
+from .rules import ALPHA
 
 
 class AgreementCase(str, Enum):
@@ -146,6 +151,106 @@ class AgreementRun:
             )
             for t in book.portfolio.trades
         ]
+
+    def balances(self) -> list[Record]:
+        return [
+            dict(unit=r.unit, view=view, agreement=k, vm=c.vm, nica=c.nica, net=c.net)
+            for r in self.results
+            for view, balances in (("actual", r.balances), ("cap", r.cap_balances or {}))
+            for k, c in balances.items()
+        ]
+
+    def write_audit(self, target: Path | BinaryIO) -> None:
+        book = Workbook(write_only=True)
+        book.properties.creator = "SA-CCR Python Engine"
+        source = self.source.book
+        p = source.portfolio
+        metadata = {
+            "as_of": p.fx.as_of.isoformat(),
+            "currency": p.fx.reporting_currency,
+            "alpha": ALPHA,
+            "portfolio_ead": self.ead,
+            "allocation": "Pro rata by same-sign mark, equal received surplus. Excess posted forces unit multipliers.",
+            **{f"sha256 {k}": v for k, v in self.source.source_hashes.items()},
+        }
+        _sheet(book, "Run", ({"field": k, "value": v} for k, v in metadata.items()))
+        _sheet(book, "Exposure", self.units())
+        _sheet(book, "PFE groups", self.groups())
+        _sheet(book, "Coverage", self.coverage())
+        _sheet(book, "Balances", self.balances())
+        _sheet(
+            book,
+            "Agreements",
+            (
+                {
+                    "agreement_id": a.netting_set_id,
+                    **{k: v for k, v in asdict(a).items() if k != "netting_set_id"},
+                }
+                for a in source.agreements
+            ),
+        )
+        _sheet(book, "Legal sets", (asdict(t) for t in p.netting_sets))
+        _sheet(book, "Trades", (asdict(t) for t in p.trades))
+        if p.option_periods:
+            _sheet(book, "Option periods", (asdict(t) for t in p.option_periods))
+        _sheet(
+            book,
+            "FX",
+            (
+                {"currency": k, "reporting_per_unit": v, "rate_shift": p.rate_shifts.get(k, 0.0)}
+                for k, v in p.fx.rates.items()
+            ),
+        )
+        if source.collateral:
+            _sheet(
+                book,
+                "Collateral",
+                (
+                    {
+                        "unit": r.unit,
+                        "view": view,
+                        "agreement": k,
+                        **{
+                            key: v
+                            for key, v in asdict(item.position).items()
+                            if key != "netting_set_id"
+                        },
+                        **{key: v for key, v in asdict(item).items() if key != "position"},
+                    }
+                    for r in self.results
+                    for view, balances in (("actual", r.balances), ("cap", r.cap_balances or {}))
+                    for k, c in balances.items()
+                    for item in c.items
+                ),
+            )
+        _sheet(
+            book,
+            "Components",
+            (
+                {"unit": r.unit, "group": g.name, **_component(t)}
+                for r in self.results
+                for g in r.groups
+                for t in g.risk.trades
+            ),
+        )
+        if any(r.cap for r in self.results):
+            _sheet(
+                book,
+                "Cap",
+                (
+                    {
+                        "unit": r.unit,
+                        "rc": r.cap.replacement_cost,
+                        "addon": r.cap.addon,
+                        "multiplier": r.cap.multiplier,
+                        "pfe": r.cap.pfe,
+                        "ead": r.cap.ead,
+                    }
+                    for r in self.results
+                    if r.cap
+                ),
+            )
+        write_atomic(target, book.save)
 
 
 class AgreementStudy:
