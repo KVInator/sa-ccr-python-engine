@@ -105,10 +105,13 @@ class AgreementEngine(SaccrEngine):
         results = []
         for row in sets:
             ids = coverage[row.terms.netting_set_id]
-            require(
-                all(len(owners[k]) == 1 for k in ids if k),
-                "shared agreement requires complete legal sets",
-            )
+            shared = [k for k in ids if k and len(owners[k]) > 1]
+            if shared:
+                require(len(ids) == 1, "shared agreement requires complete legal sets")
+                name = shared[0]
+                if row is owners[name][0]:
+                    results.append(self._shared(owners[name], agreements[name], inventory))
+                continue
             terms = {k: agreements[k] for k in sorted(ids - {None})}
             results.append(self._within(row, terms, membership, inventory))
         return tuple(results)
@@ -156,4 +159,48 @@ class AgreementEngine(SaccrEngine):
             multiplier * addon,
             cap,
             cap_balances,
+        )
+
+    def _shared(
+        self, sets: list[LegalSet], agreement: NettingTerms, inventory: CollateralInventory
+    ) -> AgreementExposure:
+        days = self._mpor_days(agreement, max(len(row.trades) for row in sets))
+        longest = max(t.maturity_years for row in sets for t in row.trades)
+        balance = inventory.value(agreement, days, longest)
+        c = balance.net
+        positive = fsum(max(row.market_value, 0.0) for row in sets)
+        negative = fsum(max(-row.market_value, 0.0) for row in sets)
+        rc = max(positive - max(c, 0.0), 0.0) + max(-c - negative, 0.0)
+        groups = []
+        for row in sets:
+            v = row.market_value
+            # CRE52.76 FAQ1. Match same-sign marks pro rata, then split any
+            # received surplus equally. Excess posting forces every multiplier to one.
+            if c >= 0:
+                matched = min(c, positive) * (max(v, 0.0) / positive) if positive else 0.0
+                allocation = matched + max(c - positive, 0.0) / len(sets)
+            elif -c <= negative:
+                allocation = c * (max(-v, 0.0) / negative)
+            else:
+                allocation = None
+            risk = self._exposure(
+                row.terms, v, row.components, None, CollateralValue(allocation or 0.0, 0.0)
+            )
+            if allocation is None:
+                from dataclasses import replace
+
+                risk = replace(
+                    risk,
+                    multiplier=1.0,
+                    pfe=risk.addon,
+                    ead=rules.ALPHA * (risk.replacement_cost + risk.addon),
+                )
+            groups.append(AddonGroup(row.terms.netting_set_id, risk, allocation))
+        return AgreementExposure(
+            "Agreement " + agreement.netting_set_id,
+            {agreement.netting_set_id: balance},
+            tuple(groups),
+            rc,
+            None,
+            fsum(g.risk.pfe for g in groups),
         )
