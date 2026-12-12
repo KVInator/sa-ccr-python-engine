@@ -28,7 +28,7 @@ Let $V$ be the sum of original trade market values and $C$ be the sum of signed 
 - **EAD** is $1.4(RC+PFE)$. A margined set has a second exposure calculation using unmargined maturity factors, RC and haircuts on the same collateral inventory. The lower EAD applies.
 - **Standalone premium treatments** are explicit choices. A qualifying sold option with all premium paid upfront and no remaining counterparty obligation can have zero EAD. Sold credit protection outside netting and margin can be capped at unpaid premium from the supplied schedule (CRE52.1 FAQs). An invalid election fails input validation.
 
-Supported margin inputs describe a single bilateral arrangement per set. Date generation, independent pricing, legal enforceability assessment, CCPs, other collateral categories and jurisdiction-specific overlays are outside this calculation. Special cases such as asset-or-nothing digitals and Bermudan exercise schedules require a documented extension before use.
+Date generation, independent pricing, legal enforceability assessment, CCPs, other collateral categories and jurisdiction-specific overlays are outside this calculation. Special cases such as asset-or-nothing digitals and Bermudan exercise schedules require a documented extension before use.
 
 ### Supervisory haircuts
 
@@ -44,3 +44,31 @@ The Excel sheet `Trades` contains one row per market-value input. `Trade Exposur
 
 
 For inventory-backed sets, the `Collateral` sheet reconciles gross market value, conversion rate, security and FX haircuts, holding period, treatment and signed recognised value. It includes the original inventory hash in `Run` and both calculation views when a cap applies to the set.
+
+## Margin agreements
+
+Legal membership determines which marks can offset at close-out. Variation margin (VM) coverage determines collateral ownership. The [explicit input tables](input-format.md#explicit-agreement-books) link each original trade to both. All scheduled components inherit that trade's membership.
+
+### Several agreements within a legal set
+
+Under CRE52.74 FAQ1 the calculation combines all marks $V$, haircut-adjusted balances $C$, thresholds, minimum transfer amounts and net independent collateral amounts (NICA) once at legal-set level.
+
+$$
+RC = \max(0, V-C, \sum_j (TH_j+MTA_j-NICA_j)).
+$$
+
+All uncovered trades form one unmargined group. Covered trades with identical effective MPOR share an add-on calculation, even across agreements. Each agreement uses the legal set's trade count for the size floor and its own margin terms. Sum group add-ons before applying one multiplier to the total. The unmargined EAD cap recombines the entire legal set and revalues its collateral over the longest maturity. A fully uncovered set uses ordinary unmargined RC and PFE.
+
+### One agreement across legal sets
+
+Under CRE52.75–.76 let $P$ sum the positive legal-set marks and $N$ sum absolute negative marks. Use signed collateral $C$ including VM and NICA once at agreement level.
+
+$$
+RC = \max(P-\max(C,0),0)+\max(-C-N,0).
+$$
+
+Each legal set retains an unmargined add-on. Apply its multiplier to that add-on and sum the PFEs. The calculation uses one agreement RC and one EAD. There is no separate margined set cap in this view. For collateral haircuts the engine uses the agreement MPOR with the largest constituent legal-set count for the size floor.
+
+**Allocation policy for the multipliers.** CRE52.76 FAQ1 gives priority to marks of the same sign as collateral. The engine matches them pro rata by absolute mark. It distributes surplus receipts equally across all sets. If posting exceeds $N$, the FAQ specifies unit multipliers without allocation. The workbook then leaves allocations blank and retains the full posting in Balances. In all other shared cases allocations sum to signed collateral within floating-point tolerance. Other permitted choices for surplus receipts can change PFE.
+
+The Exposure sheet contains governing totals. PFE groups shows group contributions with the common multiplier for a single legal set or individual multipliers for a shared agreement. Coverage links each trade to its group. Balances and Collateral separate actual recognition from cap valuations. The latter are counterfactual and must never be added to actual collateral.

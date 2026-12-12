@@ -61,3 +61,18 @@ VM-1,NS-1,EUR,received,vm,800000,false,sovereign_bond,Synthetic sovereign,AAA,2
 ~~~
 
 [Reproduce the matched fixtures](../README.md#reproduce-the-collateral-study)
+
+## Explicit agreement books
+
+Generate a complete example with `saccr agreements --case split --output-dir scratch/split --output scratch/split.xlsx`. The same files work in the dashboard's **Margin agreements** upload, the notebook's `AGREEMENT_DIR` and `saccr agreements --portfolio scratch/split --output scratch/replay.xlsx`.
+
+| File | Ownership and constraints |
+|---|---|
+| `netting_sets.csv` | Legal close-out sets. Supply `counterparty_id`, `netting_set_id` and `enforceable_netting`. Leave all margin fields at defaults. Trades retain their legal set IDs. |
+| `agreements.csv` | The terms schema above with `agreement_id` replacing `netting_set_id`. Each used VM agreement requires `enforceable_netting=true` and two-way or counterparty-posting margin. The legal set separately determines close-out eligibility. |
+| `memberships.csv` | Exactly one row per original trade. Both `trade_id` and `agreement_id` columns are required. An empty agreement cell explicitly identifies an uncovered trade. |
+| `agreement_collateral.csv` | Optional inventory using `agreement_id` in place of `netting_set_id`. The same agreement cannot also carry non-zero scalar VM or NICA. Omit `collateral.csv`. |
+
+The valuation, FX, trade and option-period inputs are unchanged. An agreement can span multiple complete legal sets of one counterparty. Partial overlap between a shared agreement and other coverage is rejected. The ordinary `calculate` workflow remains available for standalone premium elections, bank-only posting terms and portfolio stress runs. The explicit agreement workflow calculates the supplied snapshot.
+
+The Python adapter uses the existing validated `NettingTerms` and `CollateralPosition` records for agreement rows. Their internal ownership key holds the agreement ID in this mode. External files and the audit label it `agreement_id` or `agreement`. Source hashes cover the original input bytes. Re-exporting inputs normalises optional fields and CSV formatting.

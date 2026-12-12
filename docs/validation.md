@@ -57,3 +57,19 @@ input validity, workbook hashes and conversion of every demo netting set
 from scalar to itemised cash. Cash migration preserves all netting-set
 EADs across the base, MPOR and received-VM scenarios.
 See [reproduction commands](../README.md#reproduce-the-collateral-study).
+
+## Margin agreement checks
+
+Run `python scripts/validate_agreements.py -v`. Eight checks cover seven matched cases, the MPOR dispute floor, a binding cap, collateral allocation across three sets, incomplete or duplicate membership, cross-counterparty links, inventory parity and workbook hashes. Analytical comparisons use seven decimal places in USD on these small deterministic cases.
+
+For a one-year USD swap, each million of notional contributes $10^6(1-e^{-0.05})/0.05$ times 0.5% before maturity weighting, or **USD 4,877.06**. The USD 12m payer and USD 4m receiver have signed marks of +120,000 and −40,000.
+
+| Calculation | Independent reconciliation in USD |
+|---|---|
+| Same effective MPOR | Net 8 million units times 0.30 gives PFE 11,704.94. RC is 80,000 less 60,000. |
+| Different effective MPOR | Weight 12 by 0.30 and 4 by 0.424264, then add magnitudes. PFE rises to 25,834.05. |
+| Shared receipt of 60,000 | RC is 120,000 less 60,000. Only the positive set receives collateral. Its multiplier is one. The negative set retains a mark of −40,000 against an add-on of 19,508.23. Combined PFE is 65,799.01. |
+| Shared posting of 20,000 | The negative set absorbs the posting, leaving −20,000 for its multiplier. RC remains 120,000. |
+| Shared posting of 60,000 | The excess 20,000 increases RC to 140,000. Both multipliers are one. PFE equals the full 78,032.92 add-on. |
+
+The two-agreement presets receive 80,000 and post 20,000. The single and mixed presets receive 60,000. Cash is in USD and thresholds and transfer amounts are zero in the seven presets. The checks use full precision before rounding. These are analytical fixtures, separate from the published CRE99 comparisons and the planned second implementation.
