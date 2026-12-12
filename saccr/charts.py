@@ -205,3 +205,57 @@ def collateral_comparison_chart(rows: Sequence[Record], currency: str) -> alt.La
         "Same trade, mark and margin agreement in all three cases.",
         120,
     )
+
+
+def agreement_chart(rows: Sequence[Record]) -> alt.LayerChart:
+    """The matched presets have no binding caps, so scaled RC and PFE sum to EAD."""
+    from .rules import ALPHA
+
+    labels = [r["case"] for r in rows]
+    data = alt.Data(
+        values=[
+            dict(case=r["case"], rc=ALPHA * r["rc"], pfe=ALPHA * r["pfe"], ead=r["ead"])
+            for r in rows
+        ]
+    )
+    base = alt.Chart(data).encode(
+        y=alt.Y("case:N", sort=labels, title=None, axis=alt.Axis(labelLimit=220))
+    )
+    bars = (
+        base.transform_fold(["rc", "pfe"], as_=["term", "amount"])
+        .mark_bar(size=22)
+        .encode(
+            x=alt.X(
+                "amount:Q",
+                stack="zero",
+                title="Exposure at default (USD)",
+                axis=alt.Axis(format="~s"),
+                scale=alt.Scale(domain=[0, max(r["ead"] for r in rows) * 1.22]),
+            ),
+            color=alt.Color(
+                "term:N",
+                scale=alt.Scale(domain=["rc", "pfe"], range=[BLUE, TEAL]),
+                legend=alt.Legend(
+                    orient="top",
+                    title=None,
+                    labelExpr="datum.label === 'rc' ? '1.4 × replacement cost' : '1.4 × potential future exposure'",
+                ),
+            ),
+            order=alt.Order("term:N", sort="descending"),
+            tooltip=[
+                "case:N",
+                alt.Tooltip("rc:Q", title="Scaled RC", format=",.2f"),
+                alt.Tooltip("pfe:Q", title="Scaled PFE", format=",.2f"),
+                alt.Tooltip("ead:Q", title="EAD", format=",.2f"),
+            ],
+        )
+    )
+    text = base.mark_text(align="left", dx=6).encode(
+        x="ead:Q", text=alt.Text("ead:Q", format=",.0f")
+    )
+    return _style(
+        bars + text,
+        "How legal netting changes exposure",
+        "Two USD swaps  ·  First four cases share one legal set  ·  Last three use separate legal sets",
+        280,
+    )
