@@ -1,5 +1,67 @@
 # Numerical validation
 
+## Independent implementation
+
+The [external calculator](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070423486a99d17268dc5b9863f31f8fc3) is a separate open-source prototype. It supplies a second implementation for comparison. The [Basel rules and FAQs](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/52/inforce/2023-01-01/published/2020-06-05) and the published CRE99 examples provide the primary reference.
+
+### Matched inputs and scope
+
+The [case definitions](../saccr/benchmark_cases.py) create separate single-set portfolios. Both calculations take the same terms, marks, direction, notional, reference entity, maturity and option economics. The [adapter](../scripts/capture_reference.py) runs the external trade, CSA, add-on, RC, PFE and EAD methods in a separate Python process. It bypasses the upstream example runner. No upstream source is vendored or patched.
+
+- **CRE99.** Values in thousands are scaled to USD. EUR hedge labels are retained with a unit translation factor because the stated notionals are already USD equivalents. The effective date of the Basel text is a run label. It carries no market observation. The bought receiver swaption maps to a purchased put. The oil forwards share one crude-oil type. Quantity times a synthetic unit price of one reproduces the stated commodity notionals. The fifth book has USD 50,000 VM and 150,000 independent collateral, giving 200,000 in total.
+- **Stress grid.** Two USD 10m swaps have fixed marks of +120,000 and −40,000. A seven-year payer faces a two-year payer or receiver. Remargin intervals of 1, 5, 11 and 31 business days produce effective MPORs of 10, 14, 20 and 40 days. Signed VM takes −50,000, 0, 80,000, 120,000 or 250,000. No threshold, MTA or independent amount applies. Holding marks constant isolates add-on and collateral mechanics.
+- **Boundary checks.** The one-year payer against a four-year receiver checks the exact lower boundary of the middle bucket. The six-month payer runs alone and against four- and seven-year receivers. Each trade has USD 10m notional and zero mark. All four cases are unmargined.
+
+The comparison covers pre-cap EAD because the external functions used here do not apply an unmargined ceiling. The audit also records the engine's final EAD. No cap binds on the 49 books. The exercise does not independently benchmark the full demo, FX, equities, premium elections, collateral haircuts or agreement hierarchies. [Separate agreement checks](#margin-agreement-checks) and [inventory checks](#collateral-inventory-checks) cover the latter two.
+
+### Acceptance and results
+
+A case matches only if every stage matches. Each original trade contributes adjusted notional, supervisory delta, maturity factor and signed effective notional. Each set contributes unsecured value, RC, aggregate add-on, multiplier, PFE and pre-cap EAD. The external multiplier is recovered as PFE divided by the positive add-on. Absolute tolerances of USD 0.000001 and 0.000000000001 for dimensionless values accommodate floating-point order and normal CDF differences on these books. These limits are separate from CRE99 display precision.
+
+| Family | Cases matched | Explanation |
+|---|---:|---|
+| CRE99 | 5/5 | All 15 additional published RC, add-on and EAD checks pass. |
+| Margin stresses | 40/40 | Maximum absolute EAD gap below USD 0.000001. |
+| Tenor diagnostics | 1/4 | The one-year pair agrees. Three six-month cases differ. |
+
+Across 726 paired values, 711 agree. Each short-tenor case differs at five stages covering adjusted and effective notional on the front swap, the aggregate add-on, PFE and EAD. Marks, RC, deltas, maturity factors and multipliers agree. The result is deterministic coverage of selected contracts, not an estimated accuracy rate.
+
+### Attribution of the three exceptions
+
+The external [duration property](https://github.com/sa-ccr/sa-ccr-python/blob/d76684070423486a99d17268dc5b9863f31f8fc3/Trade.py) uses the square root of end time below one year. The engine follows CRE52.34 and uses exponential supervisory duration. At six months and zero start, duration is approximately 0.4938 versus 0.7071 externally. Both then apply the same maturity factor of 0.7071.
+
+The external [rates aggregation](https://github.com/sa-ccr/sa-ccr-python/blob/d76684070423486a99d17268dc5b9863f31f8fc3/CalcAddon.py) repeats the first/second bucket cross product in the final term. This implies correlations of 1 for buckets 1/2 and 0 for 1/3. The engine uses 0.7 and 0.3 respectively. A separate two-trade calculation reconstructs both endpoints. The bridge first substitutes the engine duration while holding the external aggregation fixed, then changes aggregation. Reversing this order changes the split.
+
+| Case (USD) | External | Duration effect | Aggregation effect | Engine | Engine less external |
+|---|---:|---:|---:|---:|---:|
+| Six months alone | 35,000.00 | −10,558.06 | 0.00 | 24,441.94 | −10,558.06 |
+| Against four years | 218,776.95 | +10,558.06 | +7,975.39 | 237,310.40 | +18,533.45 |
+| Against seven years | 414,915.51 | −756.98 | −7,385.66 | 406,772.88 | −8,142.63 |
+
+The one-year boundary also exposed an engine defect. Assigning exactly one year to the middle bucket corrected the classification. All 82 netting-set EADs in each of the three demo scenarios were unchanged after the correction.
+
+### Reproduce the comparison
+
+The ordinary run needs only the base installation. The [frozen results](../saccr/reference.json) store the upstream revision, per-case input digest and external values. Each digest covers sorted input filenames followed by a null byte and the SHA-256 digest of the corresponding canonical file bytes. A mismatch stops comparison. The workbook contains run provenance, matched cases, all stages, published checks, attribution, trade inputs, terms and FX.
+
+~~~bash
+python scripts/compare_engines.py --audit scratch/benchmark.xlsx
+python scripts/validate_benchmarks.py -v
+python scripts/validate_agreements.py -v
+python scripts/validate_collateral.py -v
+~~~
+
+The comparison exits nonzero on a failed published check or any change to the expected exception set. Add `--strict` to require zero external differences beyond tolerance. That command exits 1 on the published snapshot. The regression suite also checks bucket boundaries, a separate orthogonal calculation, stress ordering, premium elections, stale inputs and workbook hashes.
+
+A fresh external capture requires Git, the optional comparison dependencies and a local clone. The adapter extracts only the required files from the pinned revision into a temporary directory. The measured environment used Python 3.12.16, pandas 2.3.3, NumPy 2.5.5 and SciPy 1.18.1. Older Python versions may resolve different compatible versions.
+
+~~~bash
+python -m pip install -e ".[benchmark,notebook]"
+git clone https://github.com/sa-ccr/sa-ccr-python.git scratch/sa-ccr-python
+python scripts/capture_reference.py scratch/sa-ccr-python scratch/reference.json
+python scripts/compare_engines.py --reference scratch/reference.json --audit scratch/fresh.xlsx --figures docs/figures
+~~~
+
 ## Published CRE99 portfolios
 
 The benchmark uses the five sample portfolios in [Basel CRE99.20–.97](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27). All calculations use unrounded inputs and internal results. The source displays final EAD and aggregate add-on in USD thousands, so the acceptance tolerance for those displayed values is USD 500. Replacement cost is checked exactly. The reference figures come from the BIS examples and the calculated column is reproduced by the engine.
