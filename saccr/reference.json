@@ -1,0 +1,976 @@
+{
+  "revision": "d76684070423486a99d17268dc5b9863f31f8fc3",
+  "cases": {
+    "1 · Rates": {
+      "sha256": "53497f6c9d59a8380c8820116ac7fb5fd87a2a177998a849af8560e709f06c05",
+      "values": {
+        "unsecured": 60000,
+        "rc": 60000,
+        "addon": 346764.3863838184,
+        "multiplier": 1.0,
+        "pfe": 346764.3863838184,
+        "ead": 569470.1409373457,
+        "R1.adjusted": 78693868.05747332,
+        "R1.delta": 1,
+        "R1.mf": 1,
+        "R1.effective": 78693868.05747332,
+        "R2.adjusted": 36253849.38440364,
+        "R2.delta": -1,
+        "R2.mf": 1,
+        "R2.effective": -36253849.38440364,
+        "R3.adjusted": 37427961.41202274,
+        "R3.delta": -0.2693952177105327,
+        "R3.mf": 1,
+        "R3.effective": -10082913.813053284
+      }
+    },
+    "2 · Credit": {
+      "sha256": "fe219d79b64cf0998ac438be54a84c0ecc3fb7b56f8d662f70cfa17c7161ebed",
+      "values": {
+        "unsecured": -20000,
+        "rc": 0,
+        "addon": 282128.8318596666,
+        "multiplier": 0.9652082809979989,
+        "pfe": 272313.0848192423,
+        "ead": 381238.3187469392,
+        "C1.adjusted": 27858404.714988437,
+        "C1.delta": 1,
+        "C1.mf": 1,
+        "C1.effective": 27858404.714988437,
+        "C2.adjusted": 51836355.863656424,
+        "C2.delta": -1,
+        "C2.mf": 1,
+        "C2.effective": -51836355.863656424,
+        "C3.adjusted": 44239843.385719016,
+        "C3.delta": 1,
+        "C3.mf": 1,
+        "C3.effective": 44239843.385719016
+      }
+    },
+    "3 · Commodities": {
+      "sha256": "3a895cf35a074b5ae6d3c3e7deab42cdd08afe3ec235f4c49bd83e740cfb9c4c",
+      "values": {
+        "unsecured": 20000,
+        "rc": 20000,
+        "addon": 3841154.273188011,
+        "multiplier": 1.0,
+        "pfe": 3841154.273188011,
+        "ead": 5405615.982463215,
+        "WTI.adjusted": 10000000.0,
+        "WTI.delta": 1,
+        "WTI.mf": 0.8660254037844386,
+        "WTI.effective": 8660254.037844386,
+        "Brent.adjusted": 20000000.0,
+        "Brent.delta": -1,
+        "Brent.mf": 1,
+        "Brent.effective": -20000000.0,
+        "Silver.adjusted": 10000000.0,
+        "Silver.delta": 1,
+        "Silver.mf": 1,
+        "Silver.effective": 10000000.0
+      }
+    },
+    "4 · Rates + credit": {
+      "sha256": "c28ec0521831f5a30b12055cf94181e2440223947890cb51b88d0540884462d7",
+      "values": {
+        "unsecured": 40000,
+        "rc": 40000,
+        "addon": 628893.2182434851,
+        "multiplier": 1.0,
+        "pfe": 628893.2182434851,
+        "ead": 936450.5055408791,
+        "R1.adjusted": 78693868.05747332,
+        "R1.delta": 1,
+        "R1.mf": 1,
+        "R1.effective": 78693868.05747332,
+        "R2.adjusted": 36253849.38440364,
+        "R2.delta": -1,
+        "R2.mf": 1,
+        "R2.effective": -36253849.38440364,
+        "R3.adjusted": 37427961.41202274,
+        "R3.delta": -0.2693952177105327,
+        "R3.mf": 1,
+        "R3.effective": -10082913.813053284,
+        "C1.adjusted": 27858404.714988437,
+        "C1.delta": 1,
+        "C1.mf": 1,
+        "C1.effective": 27858404.714988437,
+        "C2.adjusted": 51836355.863656424,
+        "C2.delta": -1,
+        "C2.mf": 1,
+        "C2.effective": -51836355.863656424,
+        "C3.adjusted": 44239843.385719016,
+        "C3.delta": 1,
+        "C3.mf": 1,
+        "C3.effective": 44239843.385719016
+      }
+    },
+    "5 · Weekly margin": {
+      "sha256": "05c1535be477eecc673c631326340b95f805b4fc8bfccc971534d512027c7731",
+      "values": {
+        "unsecured": -120000,
+        "rc": 0,
+        "addon": 1400962.3796965722,
+        "multiplier": 0.9581233273926631,
+        "pfe": 1342294.7367868233,
+        "ead": 1879212.6315015524,
+        "R1.adjusted": 78693868.05747332,
+        "R1.delta": 1,
+        "R1.mf": 0.354964786985977,
+        "R1.effective": 27933552.112123594,
+        "R2.adjusted": 36253849.38440364,
+        "R2.delta": -1,
+        "R2.mf": 0.354964786985977,
+        "R2.effective": -12868839.924156532,
+        "R3.adjusted": 37427961.41202274,
+        "R3.delta": -0.2693952177105327,
+        "R3.mf": 0.354964786985977,
+        "R3.effective": -3579079.353848424,
+        "WTI.adjusted": 10000000.0,
+        "WTI.delta": 1,
+        "WTI.mf": 0.354964786985977,
+        "WTI.effective": 3549647.86985977,
+        "Brent.adjusted": 20000000.0,
+        "Brent.delta": -1,
+        "Brent.mf": 0.354964786985977,
+        "Brent.effective": -7099295.73971954,
+        "Silver.adjusted": 10000000.0,
+        "Silver.delta": 1,
+        "Silver.mf": 0.354964786985977,
+        "Silver.effective": 3549647.86985977
+      }
+    },
+    "Offset / 10d / -50,000": {
+      "sha256": "94be337e01307f235b0e3553ac7cd52586bdecaabd663519d1d435912e913f52",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 71574.58064948369,
+        "multiplier": 1.0,
+        "pfe": 71574.58064948369,
+        "ead": 282204.41290927713,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": -5709754.91784243
+      }
+    },
+    "Offset / 10d / +0": {
+      "sha256": "d54de5ad89193b9a6ef7628c1741d75fd29ad80af17f9dc3ac86d8a6733b50ed",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 71574.58064948369,
+        "multiplier": 1.0,
+        "pfe": 71574.58064948369,
+        "ead": 212204.41290927716,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": -5709754.91784243
+      }
+    },
+    "Offset / 10d / +80,000": {
+      "sha256": "37d75c1bf53a27eb1eb71f9dba21a30a4136f6eba37954ca8f0f7691d17dbd6d",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 71574.58064948369,
+        "multiplier": 1.0,
+        "pfe": 71574.58064948369,
+        "ead": 100204.41290927716,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": -5709754.91784243
+      }
+    },
+    "Offset / 10d / +120,000": {
+      "sha256": "b97e3192dc681e34ca6630bd53bc6447a53628aad37295f9397c928606acb1b4",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 71574.58064948369,
+        "multiplier": 0.7579166732432453,
+        "pfe": 54247.568054637035,
+        "ead": 75946.59527649185,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": -5709754.91784243
+      }
+    },
+    "Offset / 10d / +250,000": {
+      "sha256": "2d06d2eb5bc3b22cee546183698d639cfff12fa1caba15288b7da2cbe3e30f11",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 71574.58064948369,
+        "multiplier": 0.32215880093491217,
+        "pfe": 23058.38107945683,
+        "ead": 32281.73351123956,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": -5709754.91784243
+      }
+    },
+    "Offset / 14d / -50,000": {
+      "sha256": "b5d782d2140f4f017c576ed70cec1709015d38b4551be4d172e43b397d0ab64e",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 84688.18591284867,
+        "multiplier": 1.0,
+        "pfe": 84688.18591284867,
+        "ead": 300563.4602779881,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": -6755873.127180242
+      }
+    },
+    "Offset / 14d / +0": {
+      "sha256": "b120582937bc55e7418488ffbd47e53dd4c470a2af1ce80d12062f22a003a719",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 84688.18591284867,
+        "multiplier": 1.0,
+        "pfe": 84688.18591284867,
+        "ead": 230563.46027798814,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": -6755873.127180242
+      }
+    },
+    "Offset / 14d / +80,000": {
+      "sha256": "76b44a5c2b0a19e0518f2a491f0281fabc390612a6dc247c285e38986d17d66d",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 84688.18591284867,
+        "multiplier": 1.0,
+        "pfe": 84688.18591284867,
+        "ead": 118563.46027798812,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": -6755873.127180242
+      }
+    },
+    "Offset / 14d / +120,000": {
+      "sha256": "bf50fca9f32bb95e3ff152af0ad6add53469d118df6449a4f634e2965cf9830b",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 84688.18591284867,
+        "multiplier": 0.7909047232396941,
+        "pfe": 66980.28624107334,
+        "ead": 93772.40073750267,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": -6755873.127180242
+      }
+    },
+    "Offset / 14d / +250,000": {
+      "sha256": "7fdea83d8f8ec2eaa9f38fa312d826b9ed1b07cf90c54b2d81119371823087f6",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 84688.18591284867,
+        "multiplier": 0.38028460206793663,
+        "pfe": 32205.61307972309,
+        "ead": 45087.858311612326,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": -6755873.127180242
+      }
+    },
+    "Offset / 20d / -50,000": {
+      "sha256": "46e6678002a53cae17140312fb254f0ee009a98fc310f0ee46b06ad5f00e9711",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 101221.74267566671,
+        "multiplier": 1.0,
+        "pfe": 101221.74267566671,
+        "ead": 323710.43974593334,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": -8074812.84263924
+      }
+    },
+    "Offset / 20d / +0": {
+      "sha256": "7269eb0941e8cb542cbcda4e668968012bf6a811e483ff02fd014eeeaf29f4a5",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 101221.74267566671,
+        "multiplier": 1.0,
+        "pfe": 101221.74267566671,
+        "ead": 253710.43974593337,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": -8074812.84263924
+      }
+    },
+    "Offset / 20d / +80,000": {
+      "sha256": "a76def7e31f5d8164df6541ca9d17c1345eaf66be1bd2d0dc492e2a92f205e40",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 101221.74267566671,
+        "multiplier": 1.0,
+        "pfe": 101221.74267566671,
+        "ead": 141710.4397459334,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": -8074812.84263924
+      }
+    },
+    "Offset / 20d / +120,000": {
+      "sha256": "17e418e3b064f7dbd2f3d689938f18c0adb99f017d86c2c821e8246b35bce739",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 101221.74267566671,
+        "multiplier": 0.8216080498269989,
+        "pfe": 83164.59859984483,
+        "ead": 116430.43803978275,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": -8074812.84263924
+      }
+    },
+    "Offset / 20d / +250,000": {
+      "sha256": "d94be0f17c281999ecbbdb8238c271e6fff600823a590739591bd48748b7be9d",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 101221.74267566671,
+        "multiplier": 0.44249530797664394,
+        "pfe": 44790.14619920174,
+        "ead": 62706.20467888244,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": -8074812.84263924
+      }
+    },
+    "Offset / 40d / -50,000": {
+      "sha256": "6a4bafb92f39eee4f0871104eea3a0a7b7afcb7e415647cc2443753729d84848",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 143149.16129896737,
+        "multiplier": 1.0,
+        "pfe": 143149.16129896737,
+        "ead": 382408.8258185543,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": -11419509.83568486
+      }
+    },
+    "Offset / 40d / +0": {
+      "sha256": "1d1c4f32a525c246370e67b2c8372270f054f38d2e9d0a887b1bc50cfc8df2ff",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 143149.16129896737,
+        "multiplier": 1.0,
+        "pfe": 143149.16129896737,
+        "ead": 312408.8258185543,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": -11419509.83568486
+      }
+    },
+    "Offset / 40d / +80,000": {
+      "sha256": "6f5598064a478df1008d8c3538696730f8a27845d577a1aac5d420402f59b281",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 143149.16129896737,
+        "multiplier": 1.0,
+        "pfe": 143149.16129896737,
+        "ead": 200408.82581855432,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": -11419509.83568486
+      }
+    },
+    "Offset / 40d / +120,000": {
+      "sha256": "9023ffe039f68f6bc045a53f4bbfe4fc4a77e07bf4b8c8f2e6a716b2466ea02c",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 143149.16129896737,
+        "multiplier": 0.8700736793612408,
+        "pfe": 124550.31746886828,
+        "ead": 174370.44445641557,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": -11419509.83568486
+      }
+    },
+    "Offset / 40d / +250,000": {
+      "sha256": "961e99c5f2cc81beb84e93717b730425e73c7b2e7dcfa45930c52ff789fc4dfd",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 143149.16129896737,
+        "multiplier": 0.5584789679899913,
+        "pfe": 79945.7958708801,
+        "ead": 111924.11421923214,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": -1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": -11419509.83568486
+      }
+    },
+    "Parallel / 10d / -50,000": {
+      "sha256": "37a43dcbd84dca285bb2f0fb94f41327396bca50f6fe9001a74a8edcb7ec1a09",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 110475.27709699905,
+        "multiplier": 1.0,
+        "pfe": 110475.27709699905,
+        "ead": 336665.3879357987,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": 5709754.91784243
+      }
+    },
+    "Parallel / 10d / +0": {
+      "sha256": "5c0aa2010f5aaa05abe3ad441c0cb9416c717807c5a65aba770e18970a2d08cb",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 110475.27709699905,
+        "multiplier": 1.0,
+        "pfe": 110475.27709699905,
+        "ead": 266665.3879357987,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": 5709754.91784243
+      }
+    },
+    "Parallel / 10d / +80,000": {
+      "sha256": "79177bb60cd257b1f6f4798a24b20a4784e5b5456fc0c9aed8ebb4ff1c36e009",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 110475.27709699905,
+        "multiplier": 1.0,
+        "pfe": 110475.27709699905,
+        "ead": 154665.38793579867,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": 5709754.91784243
+      }
+    },
+    "Parallel / 10d / +120,000": {
+      "sha256": "3df7a8268df46e4c910499b9d673246bb9f9214daf2d8ff9a6f635e7dd3722fe",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 110475.27709699905,
+        "multiplier": 0.8351680691115947,
+        "pfe": 92265.42385766908,
+        "ead": 129171.5934007367,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": 5709754.91784243
+      }
+    },
+    "Parallel / 10d / +250,000": {
+      "sha256": "b3c67d7b51ceb601cc4b689499e3de0a9ceb60e610a4532e704be83645f7dd5f",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 110475.27709699905,
+        "multiplier": 0.47265835510588605,
+        "pfe": 52217.06275253454,
+        "ead": 73103.88785354835,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.30000000000000004,
+        "Long.effective": 17718714.616877194,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.30000000000000004,
+        "Short.effective": 5709754.91784243
+      }
+    },
+    "Parallel / 14d / -50,000": {
+      "sha256": "c047c521a427813f945e38b87dba62035a121212462bd4eeab86bdbdd136e4ac",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 130716.11067317682,
+        "multiplier": 1.0,
+        "pfe": 130716.11067317682,
+        "ead": 365002.5549424475,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": 6755873.127180242
+      }
+    },
+    "Parallel / 14d / +0": {
+      "sha256": "3d96368ccd6a511ec9490f0bc9de10d1848cc536408f1e55d2742161e0f26cf4",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 130716.11067317682,
+        "multiplier": 1.0,
+        "pfe": 130716.11067317682,
+        "ead": 295002.5549424475,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": 6755873.127180242
+      }
+    },
+    "Parallel / 14d / +80,000": {
+      "sha256": "eb6bdd87e5f1bbcf25dc77e70a1217aab104e58ca786c76b65a639face7bd6d6",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 130716.11067317682,
+        "multiplier": 1.0,
+        "pfe": 130716.11067317682,
+        "ead": 183002.55494244755,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": 6755873.127180242
+      }
+    },
+    "Parallel / 14d / +120,000": {
+      "sha256": "f111515fd438b842c62a2278633c8ba927f1d6a2bdd99f078b2b2e9d739ccb35",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 130716.11067317682,
+        "multiplier": 0.8586820708372438,
+        "pfe": 112243.58060463383,
+        "ead": 157141.01284648734,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": 6755873.127180242
+      }
+    },
+    "Parallel / 14d / +250,000": {
+      "sha256": "2a9c0d076c89be3b9f0046d47e3e2a11a041cd1503e51e262dcbc25f394dbfda",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 130716.11067317682,
+        "multiplier": 0.5291306952794982,
+        "pfe": 69165.90652472989,
+        "ead": 96832.26913462183,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.354964786985977,
+        "Long.effective": 20965065.865483765,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.354964786985977,
+        "Short.effective": 6755873.127180242
+      }
+    },
+    "Parallel / 20d / -50,000": {
+      "sha256": "aa5511c05b7b19a5f40fcd882e86fb93513e2e9d9ef64d06d773553410e9f5b0",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 156235.63517750183,
+        "multiplier": 1.0,
+        "pfe": 156235.63517750183,
+        "ead": 400729.88924850256,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": 8074812.84263924
+      }
+    },
+    "Parallel / 20d / +0": {
+      "sha256": "349c7627285f425a4ddd3bf37109f945308d3b60e133544eb9fc5342e17ef6f3",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 156235.63517750183,
+        "multiplier": 1.0,
+        "pfe": 156235.63517750183,
+        "ead": 330729.88924850256,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": 8074812.84263924
+      }
+    },
+    "Parallel / 20d / +80,000": {
+      "sha256": "11e6af94a0fb8d0fcd70d5302a16a4d3635d31b695e36d2650d8c53d99d13e89",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 156235.63517750183,
+        "multiplier": 1.0,
+        "pfe": 156235.63517750183,
+        "ead": 218729.88924850256,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": 8074812.84263924
+      }
+    },
+    "Parallel / 20d / +120,000": {
+      "sha256": "f12be07004776c9efb53eabca7982c603fd84d68697b0b0997a19da93cc27de2",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 156235.63517750183,
+        "multiplier": 0.8802382886427783,
+        "pfe": 137524.58813366166,
+        "ead": 192534.4233871263,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": 8074812.84263924
+      }
+    },
+    "Parallel / 20d / +250,000": {
+      "sha256": "e25240d9430d7b2a16f5ac7e38447ae88e29e05b9930815430edfebd8b54d53b",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 156235.63517750183,
+        "multiplier": 0.5858090009208891,
+        "pfe": 91524.24135157285,
+        "ead": 128133.93789220198,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.4242640687119285,
+        "Long.effective": 25058046.519006126,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.4242640687119285,
+        "Short.effective": 8074812.84263924
+      }
+    },
+    "Parallel / 40d / -50,000": {
+      "sha256": "dc4904154f4b2859116f2dcf6762e818d73047e9c9b84587469c967938873abd",
+      "values": {
+        "unsecured": 130000.0,
+        "rc": 130000.0,
+        "addon": 220950.5541939981,
+        "multiplier": 1.0,
+        "pfe": 220950.5541939981,
+        "ead": 491330.7758715973,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": 11419509.83568486
+      }
+    },
+    "Parallel / 40d / +0": {
+      "sha256": "db4a083e0490df24c320e68a1356488df5b93326d4d6aaeec72aa68beb981024",
+      "values": {
+        "unsecured": 80000.0,
+        "rc": 80000.0,
+        "addon": 220950.5541939981,
+        "multiplier": 1.0,
+        "pfe": 220950.5541939981,
+        "ead": 421330.77587159735,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": 11419509.83568486
+      }
+    },
+    "Parallel / 40d / +80,000": {
+      "sha256": "d532eec8259a1ff63c55f482a069596b6c3118620c4d4a7f6b79e70ec8903bfc",
+      "values": {
+        "unsecured": 0.0,
+        "rc": 0.0,
+        "addon": 220950.5541939981,
+        "multiplier": 1.0,
+        "pfe": 220950.5541939981,
+        "ead": 309330.77587159735,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": 11419509.83568486
+      }
+    },
+    "Parallel / 40d / +120,000": {
+      "sha256": "381b9a35366076cbdd17be5aa0a4bad25b27a09c4548e434d918de38cdb749ad",
+      "values": {
+        "unsecured": -40000.0,
+        "rc": 0.0,
+        "addon": 220950.5541939981,
+        "multiplier": 0.9136606194889373,
+        "pfe": 201873.82022131231,
+        "ead": 282623.3483098372,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": 11419509.83568486
+      }
+    },
+    "Parallel / 40d / +250,000": {
+      "sha256": "b9dc89c9644832ad5dd1e9796ea6e3ba969048584d6483ee0b6ba1c8b9d00017",
+      "values": {
+        "unsecured": -170000.0,
+        "rc": 0.0,
+        "addon": 220950.5541939981,
+        "multiplier": 0.6836603485705823,
+        "pfe": 151055.13289713208,
+        "ead": 211477.1860559849,
+        "Long.adjusted": 59062382.05625731,
+        "Long.delta": 1,
+        "Long.mf": 0.6000000000000001,
+        "Long.effective": 35437429.23375439,
+        "Short.adjusted": 19032516.3928081,
+        "Short.delta": 1,
+        "Short.mf": 0.6000000000000001,
+        "Short.effective": 11419509.83568486
+      }
+    },
+    "1y vs 4y": {
+      "sha256": "6090b5793026e062b0b84fdb047f93de96cdcb2796c18ea4168276211a3bfcc2",
+      "values": {
+        "unsecured": 0,
+        "rc": 0,
+        "addon": 132498.6714227322,
+        "multiplier": 1.0,
+        "pfe": 132498.6714227322,
+        "ead": 185498.13999182507,
+        "Front.adjusted": 9754115.099857196,
+        "Front.delta": 1,
+        "Front.mf": 1,
+        "Front.effective": 9754115.099857196,
+        "Back.adjusted": 36253849.38440364,
+        "Back.delta": -1,
+        "Back.mf": 1,
+        "Back.effective": -36253849.38440364
+      }
+    },
+    "0.5y alone": {
+      "sha256": "bb496246d4db8c40a9f847735c01fc8c11f6a482f3cc0c8ea36db6d2e803e8da",
+      "values": {
+        "unsecured": 0,
+        "rc": 0,
+        "addon": 25000.000000000004,
+        "multiplier": 1.0,
+        "pfe": 25000.000000000004,
+        "ead": 35000.0,
+        "Front.adjusted": 7071067.811865476,
+        "Front.delta": 1,
+        "Front.mf": 0.7071067811865476,
+        "Front.effective": 5000000.000000001
+      }
+    },
+    "0.5y vs 4y": {
+      "sha256": "8a3f802e6ef73ef1d668417f34b6f2667b9fc2a9bb7c0b786c55e356af610b89",
+      "values": {
+        "unsecured": 0,
+        "rc": 0,
+        "addon": 156269.24692201818,
+        "multiplier": 1.0,
+        "pfe": 156269.24692201818,
+        "ead": 218776.94569082544,
+        "Front.adjusted": 7071067.811865476,
+        "Front.delta": 1,
+        "Front.mf": 0.7071067811865476,
+        "Front.effective": 5000000.000000001,
+        "Back.adjusted": 36253849.38440364,
+        "Back.delta": -1,
+        "Back.mf": 1,
+        "Back.effective": -36253849.38440364
+      }
+    },
+    "0.5y vs 7y": {
+      "sha256": "1c7e6aa18c6f1fe007662378af9a78a864b28e5cceb5fefb5c3f3535473e043a",
+      "values": {
+        "unsecured": 0,
+        "rc": 0,
+        "addon": 296368.2242649887,
+        "multiplier": 1.0,
+        "pfe": 296368.2242649887,
+        "ead": 414915.51397098415,
+        "Front.adjusted": 7071067.811865476,
+        "Front.delta": 1,
+        "Front.mf": 0.7071067811865476,
+        "Front.effective": 5000000.000000001,
+        "Back.adjusted": 59062382.05625731,
+        "Back.delta": -1,
+        "Back.mf": 1,
+        "Back.effective": -59062382.05625731
+      }
+    }
+  }
+}
