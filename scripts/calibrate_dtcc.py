@@ -45,6 +45,8 @@ def ecb_snapshot(path: Path, as_of: date) -> tuple[dict[str, float], dict[str, f
 
 
 def family_for(asset: str, fisn: str) -> str | None:
+    if asset == "SEC" and fisn in {"NA/CDS Corp SN", "NA/CDS Corp SN Sr", "NA/CDS Corp SN Sub"}:
+        return "sec_single"
     if asset == "RATES" and fisn.startswith(("NA/Swap OIS ", "NA/Swap Fxd Flt ")):
         return "rates"
     if asset == "FOREX" and fisn.startswith("NA/Fwd ") and " NDF " not in fisn:
@@ -76,7 +78,7 @@ def observation(
         rejected["currency_outside_snapshot"] += 1
         return None
     amount1 = row["Notional amount-Leg 1"]
-    amount2 = row["Notional amount-Leg 2"]
+    amount2 = row["Notional amount-Leg 2"] if family == "fx" else ""
     if amount1.endswith("+") or (family == "fx" and amount2.endswith("+")):
         rejected["capped_notional"] += 1
         return None
