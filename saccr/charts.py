@@ -259,3 +259,90 @@ def agreement_chart(rows: Sequence[Record]) -> alt.LayerChart:
         "Two USD swaps  ·  First four cases share one legal set  ·  Last three use separate legal sets",
         280,
     )
+
+
+def difference_chart(rows: Sequence[Record]) -> alt.LayerChart:
+    data = alt.Data(
+        values=[
+            {"case": r["case"], "component": label, "gap": r[key]}
+            for r in rows
+            for key, label in (
+                ("duration", "Duration"),
+                ("aggregation", "Aggregation"),
+                ("difference", "Total gap"),
+            )
+        ]
+    )
+    order = ["Duration", "Aggregation", "Total gap"]
+    base = alt.Chart(data).encode(
+        y=alt.Y("case:N", title=None, sort=[r["case"] for r in rows]),
+        yOffset=alt.YOffset("component:N", sort=order),
+        x=alt.X(
+            "gap:Q",
+            title="Change in EAD (USD)",
+            scale=alt.Scale(domain=[-15000, 24000]),
+            axis=alt.Axis(format="~s"),
+        ),
+        tooltip=["case:N", "component:N", alt.Tooltip("gap:Q", format="+,.2f")],
+    )
+    bars = base.mark_bar(size=16).encode(
+        color=alt.Color(
+            "component:N",
+            title=None,
+            scale=alt.Scale(domain=order, range=[TEAL, OCHRE, INK]),
+            legend=alt.Legend(orient="top"),
+        )
+    )
+    positive = (
+        base.transform_filter("datum.gap >= 0")
+        .mark_text(align="left", dx=5)
+        .encode(text=alt.Text("gap:Q", format=",.0f"))
+    )
+    negative = (
+        base.transform_filter("datum.gap < 0")
+        .mark_text(align="right", dx=-5)
+        .encode(text=alt.Text("gap:Q", format=",.0f"))
+    )
+    zero = alt.Chart(alt.Data(values=[{"x": 0}])).mark_rule(color=MUTED).encode(x="x:Q")
+    return _style(
+        bars + zero + positive + negative,
+        "Why the six-month swap changes the result",
+        "Engine minus external EAD  ·  Align duration first, then change the bucket correlations",
+        280,
+    )
+
+
+def stress_grid(rows: Sequence[Record]) -> alt.LayerChart:
+    base = alt.Chart(
+        alt.Data(values=[dict(r, band=f"{r['direction']} · {r['days']}d") for r in rows])
+    ).encode(
+        x=alt.X(
+            "collateral:O",
+            title="Signed cash VM (USD)",
+            axis=alt.Axis(format=",", labelAngle=0),
+            sort="ascending",
+        ),
+        y=alt.Y("band:N", title=None, sort=None),
+        tooltip=[
+            "direction:N",
+            "days:Q",
+            alt.Tooltip("collateral:Q", format=",.0f"),
+            alt.Tooltip("engine:Q", format=",.2f", title="EAD"),
+        ],
+    )
+    cells = base.mark_rect(stroke="white", strokeWidth=2).encode(
+        color=alt.Color(
+            "engine:Q", scale=alt.Scale(range=["#eaf5f2", "#087E83", "#142E4C"]), legend=None
+        )
+    )
+    midpoint = (max(r["engine"] for r in rows) + min(r["engine"] for r in rows)) * 0.4
+    labels = base.mark_text().encode(
+        text=alt.Text("engine:Q", format=",.0f"),
+        color=alt.condition(alt.datum.engine > midpoint, alt.value("white"), alt.value(INK)),
+    )
+    return _style(
+        cells + labels,
+        "Exposure under 40 matched margin stresses",
+        "EAD in USD  ·  USD 80,000 net mark  ·  Rows vary hedge direction and MPOR in business days",
+        300,
+    )
