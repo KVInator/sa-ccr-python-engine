@@ -304,7 +304,7 @@ class SaccrEngine:
         risk = "regular" if trade.risk_factor == "spot" else "volatility"
         scale = 1.0 if risk == "regular" else rules.VOLATILITY_MULTIPLIER
         if asset == Asset.RATES:
-            bucket = "1" if end_years <= 1 else ("2" if end_years <= 5 else "3")
+            bucket = "1" if end_years < 1 else ("2" if end_years <= 5 else "3")
             if trade.product == "basis_swap":
                 first, second = sorted((trade.basis_first, trade.basis_second))
                 key = HedgeKey(asset, trade.currency, "basis", (first, second))
