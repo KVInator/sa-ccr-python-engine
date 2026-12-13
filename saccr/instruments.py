@@ -123,9 +123,9 @@ def instrument_source() -> LoadedPortfolio:
 
 class InstrumentStudy:
     def __init__(self) -> None:
-        self.study = ExposureStudy(instrument_source())
-        self.portfolio = self.study.base.portfolio
-        self.results = {r.terms.netting_set_id: r for r in self.study.base.results}
+        self.exposures = ExposureStudy(instrument_source())
+        self.portfolio = self.exposures.base.portfolio
+        self.results = {r.terms.netting_set_id: r for r in self.exposures.base.results}
 
     def rows(self) -> list[Record]:
         rows = []
