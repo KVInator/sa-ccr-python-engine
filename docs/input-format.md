@@ -9,6 +9,8 @@ A portfolio is a directory of UTF-8 files. CSV rows use a header, a decimal poin
 | `trades.csv` | One row per derivative contract |
 | `netting_sets.csv` | One row per legal netting set |
 | `collateral.csv` | Optional eligible cash and sovereign-bond positions by netting set |
+| `notional_periods.csv` | Required for scheduled rate and credit principal |
+| `exercise_dates.csv` | Required for Bermudan options |
 | `option_periods.csv` | Required for cap or floor trades |
 | `premium_payments.csv` | Required for a standalone premium treatment |
 
@@ -29,6 +31,19 @@ The required columns are `trade_id`, `counterparty_id`, `netting_set_id`, `produ
 | Standalone premium treatment | Select `premium_treatment` of `sold_option_zero` or `protection_seller_cap` and include a payment schedule. A sold-option election requires `remaining_payment_obligation=false` and every premium paid upfront. |
 
 Exact product and direction codes are defined by `PRODUCTS` in [domain.py](../saccr/domain.py). Rates use `pay_fixed` or `receive_fixed` for IRS and FRA. Linear equity and commodities use `long` or `short`.
+
+## Scheduled principal and exercise
+
+Generate a working example with `saccr instruments --output-dir scratch/instruments`. The regular portfolio and explicit agreement workflows both accept these inputs.
+
+| Input | Contract |
+|---|---|
+| `notional_periods.csv` | Supply `trade_id,start_years,end_years,notional` for `irs`, `basis_swap`, `cds` or `cds_index` with blank parent notional. Intervals must exactly cover the parent start through end without gaps or overlap. Use positive local-currency amounts. A fixed parent notional excludes a schedule. |
+| `exercise_dates.csv` | Supply `trade_id,exercise_years` for every remaining Bermudan opportunity, at least two distinct non-negative times. Latest must equal `expiry_years`. For a swaption the earliest must equal `start_years` and expiry must precede `end_years`. Use a European contract for a single remaining exercise. |
+| `exercise_style` in `trades.csv` | Blank keeps the original product behaviour. Vanilla options accept `european`. Swaptions also accept `bermudan`. Spot-risk `fx_option`, `equity_option`, `equity_index_option` and `commodity_option` additionally accept `american`, `bermudan` and `asian`. Supply final permitted expiry as $T$. For Asian options use the current contractual average for `underlying` and the ordinary spot or leg inputs for notional. |
+| `digital_asset_option` | Single-name equity, cash-equivalent settlement at expiry. Supply `quantity` in shares, `reference`, equal positive `unit_price` and `underlying`, positive `strike`, `option_type`, `expiry_years`, and `maturity_years` equal to expiry. Leave `cash_payout` and `exercise_style` blank. Use `buy` or `sell`. |
+
+Use remaining year fractions from the same valuation date throughout. A date at zero represents today. The Notional Schedule sheet repeats the full average beside each period. Sum the weighted contributions only. Exercise Dates lists the contractual opportunities. [Calculation conventions](methodology.md#contract-schedules-and-exercise)
 
 ## Netting sets and schedules
 

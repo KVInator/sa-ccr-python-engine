@@ -135,3 +135,14 @@ For a one-year USD swap, each million of notional contributes $10^6(1-e^{-0.05})
 | Shared posting of 60,000 | The excess 20,000 increases RC to 140,000. Both multipliers are one. PFE equals the full 78,032.92 add-on. |
 
 The two-agreement presets receive 80,000 and post 20,000. The single and mixed presets receive 60,000. Cash is in USD and thresholds and transfer amounts are zero in the seven presets. The checks use full precision before rounding. These are analytical fixtures, separate from the published CRE99 comparisons and the planned second implementation.
+
+## Instrument lifecycle checks
+
+Run `python scripts/validate_instruments.py -v`. The eleven checks use analytic identities and matched inputs independently of the pinned external study. The new contracts are outside that study's coverage.
+
+- Five-year swap and BBB CDS exposure is checked against the closed-form duration and the fixed-principal equivalent. Unequal periods, forward starts, reversed row order, FX translation, basis risk and index credit are exercised. Missing, overlapping, orphaned and duplicate sources of principal must fail.
+- A USD 8m physically settled Bermudan payer uses years 1 to 6 for duration and year 4 for final exercise. At a 4% strike and 4% reference rate, the delta is the standard normal CDF at 0.5. A separate normal distribution calculation checks delta across exercise styles and asset classes. Invalid endpoints, duplicates and missing opportunities fail validation.
+- The asset call and put are checked on both sides of the strike, at equality and under both trade directions. The 161-price grid per option checks the collar outside the smoothing band. A short-dated example forces the cash-leg ceiling in the margined view and releases it in the unmargined view.
+- The synthetic fixture has 15 trades, 17 risk components, 18 notional intervals and eight exercise dates. Input round trips, workbook hashes and explicit legal-set membership retain the same economic exposure. The default demo and the original 49-case comparison remain separate.
+
+USD hand calculations use seven decimal places where indicated by the checks. The schedule equivalence cases require exact equality on the chosen representable principals. The cross-asset delta tests allow rounding at twelve decimal places.
