@@ -346,3 +346,112 @@ def stress_grid(rows: Sequence[Record]) -> alt.LayerChart:
         "EAD in USD  ·  USD 80,000 net mark  ·  Rows vary hedge direction and MPOR in business days",
         300,
     )
+
+
+def schedule_chart(rows: Sequence[Record]) -> alt.LayerChart:
+    periods = [
+        dict(
+            r,
+            profile=r["trade_id"].split(" · ")[1],
+            mid=(r["start_years"] + r["end_years"]) / 2,
+            label=f"{r['notional'] / 1e6:g}m",
+        )
+        for r in rows
+        if r["trade_id"].startswith("Swap · ")
+    ]
+    base = alt.Chart(alt.Data(values=periods)).encode(
+        y=alt.Y("profile:N", title=None, sort=["Amortising", "Level", "Accreting"]),
+        tooltip=[
+            "profile:N",
+            "start_years:Q",
+            "end_years:Q",
+            alt.Tooltip("weight:Q", format=".0%"),
+            alt.Tooltip("average_notional:Q", format=",.0f"),
+        ],
+    )
+    bars = base.mark_rect(stroke="white", strokeWidth=3).encode(
+        x=alt.X(
+            "start_years:Q",
+            title="Years from valuation",
+            axis=alt.Axis(values=list(range(6)), format="d"),
+        ),
+        x2="end_years:Q",
+        color=alt.Color(
+            "notional:Q",
+            legend=None,
+            scale=alt.Scale(domain=[4e6, 8e6, 12e6], range=["#c2e4df", TEAL, INK]),
+        ),
+    )
+    labels = base.mark_text().encode(
+        x=alt.X("mid:Q", title="Years from valuation"),
+        text="label:N",
+        color=alt.condition(alt.datum.notional > 4e6, alt.value("white"), alt.value(INK)),
+    )
+    return _style(
+        bars + labels,
+        "Three paths with the same simple average",
+        "Contractual USD principal  ·  Interval width determines the weight  ·  Identical paths for swaps and CDS",
+        180,
+    )
+
+
+def swaption_chart(rows: Sequence[Record]) -> alt.LayerChart:
+    cases = [
+        dict(r, style=r["case"].split(" · ")[1], label=f"USD {r['ead']:,.0f}")
+        for r in rows
+        if r["case"].startswith("Swaption · ")
+    ]
+    base = alt.Chart(alt.Data(values=cases)).encode(
+        y=alt.Y("style:N", sort=None, title=None),
+        x=alt.X(
+            "start:Q",
+            title="Years from valuation",
+            scale=alt.Scale(domain=[0, 7.6]),
+            axis=alt.Axis(values=list(range(7))),
+        ),
+    )
+    bars = base.mark_bar(size=22, color=TEAL).encode(
+        x2="end:Q",
+        tooltip=[
+            "style:N",
+            "start:Q",
+            "expiry:Q",
+            "end:Q",
+            alt.Tooltip("delta:Q", format=".6f"),
+            alt.Tooltip("ead:Q", format=",.2f"),
+        ],
+    )
+    dots = base.mark_point(size=140, filled=True, color=OCHRE, stroke="white", opacity=1).encode(
+        x="expiry:Q"
+    )
+    labels = base.mark_text(align="left", dx=9).encode(x="end:Q", text="label:N")
+    return _style(
+        bars + dots + labels,
+        "The same last exercise can give different exposure",
+        "Bars show the underlying swap interval   ·   Dots mark final exercise   ·   Labels show EAD",
+        200,
+    )
+
+
+def digital_chart(rows: Sequence[Record], kind: str) -> alt.LayerChart:
+    base = alt.Chart(alt.Data(values=list(rows))).encode(
+        x=alt.X("price:Q", title="Terminal share price (USD)", scale=alt.Scale(zero=False)),
+        tooltip=[
+            alt.Tooltip("price:Q", format=".2f"),
+            alt.Tooltip("exact:Q", format=",.0f"),
+            alt.Tooltip("collar:Q", format=",.0f"),
+        ],
+    )
+    axis = alt.Axis(format="~s")
+    exact = base.mark_line(
+        color=INK, strokeWidth=3, interpolate="step-before" if kind == "call" else "step-after"
+    ).encode(y=alt.Y("exact:Q", title="Payoff (USD)", axis=axis))
+    collar = base.mark_line(color=OCHRE, strokeDash=[7, 4], strokeWidth=2.5).encode(
+        y=alt.Y("collar:Q", axis=axis)
+    )
+    return _style(
+        exact + collar,
+        f"Asset-or-nothing {kind} on 10,000 shares",
+        "Solid payoff and dashed collar approximation   ·   Strike USD 100, collar USD 95 to 105",
+        240,
+    )
