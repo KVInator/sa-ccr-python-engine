@@ -17,6 +17,7 @@ from typing import TypeVar, get_args, get_type_hints
 from .agreements import AgreementBook, Membership
 from .domain import (
     CollateralPosition,
+    ExerciseDate,
     FxSnapshot,
     InputError,
     Margin,
@@ -32,12 +33,14 @@ from .domain import (
 AGREEMENT_FILES = ("agreements.csv", "memberships.csv", "agreement_collateral.csv")
 REQUIRED_FILES = ("portfolio.json", "fx_rates.csv", "trades.csv", "netting_sets.csv")
 OPTIONAL_FILES = (
+    "exercise_dates.csv",
     "notional_periods.csv",
     "option_periods.csv",
     "premium_payments.csv",
     "collateral.csv",
 )
 TABLE_TYPES = {
+    "exercise_dates.csv": ExerciseDate,
     "notional_periods.csv": NotionalPeriod,
     "trades.csv": Trade,
     "netting_sets.csv": NettingTerms,
@@ -155,6 +158,7 @@ def parse_portfolio(files: Mapping[str, bytes]) -> LoadedPortfolio:
         tables["premium_payments.csv"],
         shifts,
         notional_periods=tables["notional_periods.csv"],
+        exercise_dates=tables["exercise_dates.csv"],
         collateral=tables["collateral.csv"],
     )
     hashes = {
@@ -231,10 +235,13 @@ def portfolio_files(portfolio: Portfolio) -> dict[str, bytes]:
         ("option_periods.csv", OptionPeriod, portfolio.option_periods),
         ("premium_payments.csv", PremiumPayment, portfolio.premium_payments),
         ("notional_periods.csv", NotionalPeriod, portfolio.notional_periods),
+        ("exercise_dates.csv", ExerciseDate, portfolio.exercise_dates),
         ("collateral.csv", CollateralPosition, portfolio.collateral),
     ):
         if rows or name in REQUIRED_FILES:
             omit = ()
+            if model is Trade and all(row.exercise_style is None for row in rows):
+                omit = ("exercise_style",)
             if model is NettingTerms and all(row.exposure_currency is None for row in rows):
                 omit = ("exposure_currency",)
             files[name] = _csv_bytes(model, rows, omit=omit)

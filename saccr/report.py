@@ -202,6 +202,17 @@ def schedule_rows(portfolio: Portfolio) -> Iterable[Record]:
 
 
 def lifecycle_sheets(book: Workbook, portfolio: Portfolio) -> None:
+    if portfolio.exercise_dates:
+        _sheet(
+            book,
+            "Exercise Dates",
+            (
+                asdict(row)
+                for row in sorted(
+                    portfolio.exercise_dates, key=lambda d: (d.trade_id, d.exercise_years)
+                )
+            ),
+        )
     if portfolio.schedules:
         _sheet(book, "Notional Schedule", schedule_rows(portfolio))
 

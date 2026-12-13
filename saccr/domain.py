@@ -231,6 +231,7 @@ class Trade:
     basket_size: int | None = None
     premium_treatment: str | None = None
     remaining_payment_obligation: bool | None = None
+    exercise_style: str | None = None
 
     @property
     def spec(self) -> ProductSpec:
@@ -255,6 +256,20 @@ class Trade:
             "market value must be finite and maturity must be positive",
         )
         require(currency_code(self.currency), "currency must be an uppercase three-letter code")
+        if self.exercise_style is not None:
+            require(
+                self.spec.form == "option"
+                and (
+                    self.exercise_style == "european"
+                    or (self.exercise_style == "bermudan" and self.product == "swaption")
+                    or (
+                        self.exercise_style in {"american", "bermudan", "asian"}
+                        and self.asset in {Asset.FX, Asset.EQUITY, Asset.COMMODITY}
+                        and self.risk_factor == "spot"
+                    )
+                ),
+                f"{self.product}: unsupported exercise style {self.exercise_style!r}",
+            )
         self._validate_risk_factors()
         if self.spec.form in {"option", "digital"}:
             self._validate_option()
@@ -369,9 +384,16 @@ class Trade:
             "option expiry must be non-negative",
         )
         if self.asset in {Asset.RATES, Asset.CREDIT}:
-            require(
-                self.expiry_years == self.start_years, "option expiry must equal underlying start"
-            )
+            if self.exercise_style == "bermudan":
+                require(
+                    self.start_years < self.expiry_years < self.end_years,
+                    "Bermudan swaption requires earliest exercise < latest exercise < swap end",
+                )
+            else:
+                require(
+                    self.expiry_years == self.start_years,
+                    "option expiry must equal underlying start",
+                )
             require(self.settlement in {"cash", "physical"}, "option settlement is required")
             maturity = self.expiry_years if self.settlement == "cash" else self.end_years
         else:
@@ -529,6 +551,18 @@ class CollateralPosition:
 
 
 @dataclass(frozen=True)
+class ExerciseDate:
+    trade_id: str
+    exercise_years: float
+
+    def __post_init__(self) -> None:
+        require(
+            isfinite(self.exercise_years) and self.exercise_years >= 0,
+            f"{self.trade_id}: invalid exercise time",
+        )
+
+
+@dataclass(frozen=True)
 class Portfolio:
     fx: FxSnapshot
     trades: tuple[Trade, ...]
@@ -538,9 +572,11 @@ class Portfolio:
     rate_shifts: Mapping[str, float] = field(default_factory=dict)
     collateral: tuple[CollateralPosition, ...] = ()
     notional_periods: tuple[NotionalPeriod, ...] = ()
+    exercise_dates: tuple[ExerciseDate, ...] = ()
     schedules: Mapping[str, NotionalSchedule] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
+        self._validate_exercise_dates()
         variable = {
             t.trade_id: t
             for t in self.trades
@@ -563,3 +599,24 @@ class Portfolio:
                 f"invalid rate shift for {currency}",
             )
         object.__setattr__(self, "rate_shifts", MappingProxyType(dict(self.rate_shifts)))
+
+    def _validate_exercise_dates(self) -> None:
+        options = {t.trade_id: t for t in self.trades if t.exercise_style == "bermudan"}
+        dates = {key: [] for key in options}
+        for row in self.exercise_dates:
+            require(
+                row.trade_id in dates, f"{row.trade_id}: exercise dates require a Bermudan option"
+            )
+            dates[row.trade_id].append(row.exercise_years)
+        for key, trade in options.items():
+            times = sorted(dates[key])
+            require(
+                len(times) >= 2
+                and len(set(times)) == len(times)
+                and times[-1] == trade.expiry_years,
+                f"{key}: require distinct Bermudan dates ending at expiry",
+            )
+            if trade.product == "swaption":
+                require(
+                    times[0] == trade.start_years, f"{key}: first exercise must equal swap start"
+                )
