@@ -1,12 +1,36 @@
 # SA-CCR Python Engine
 
-This bilateral counterparty exposure engine reproduces **all five Basel CRE99 portfolios** at published precision. A second implementation agrees on **46 of 49 matched cases**. The three exceptions involve a six-month swap. The largest difference in exposure at default (EAD) is **USD 18,533.45** against a four-year receiver.
-
-![Contribution of supervisory duration and rates aggregation to the three EAD differences in USD](docs/figures/benchmark-gaps.png)
+A bilateral Basel SA-CCR engine for rates, FX, credit, equity and commodity derivatives. It traces trade economics through supervisory add-ons, collateral and legal netting to final exposure.
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## How contract terms change exposure
+
+A Bermudan swaption and a European swaption both expire in year 4 and have a supervisory delta of **0.691462**. Yet the Bermudan produces **USD 162,950** of exposure at default (EAD), compared with **USD 60,338** for the European. The first exercise date changes the duration used for the add-on.
+
+![Three physically settled USD payer swaptions with the same swap end and different first and last exercises](docs/figures/swaptions.png)
+
+These synthetic payer swaptions share USD 8m principal, a 4% underlying rate, a 4% strike and physical settlement. The Bermudan permits annual exercise in years 1 through 4. Its duration matches the early European and its delta matches the late European. Zero marks and collateral isolate the effect of the contract terms.
+
+| Exercise opportunity | Swap start | Last exercise | Swap end | Delta | EAD (USD) |
+|---|---:|---:|---:|---:|---:|
+| European, early | 1 | 1 | 6 | 0.598706 | 141,091.46 |
+| European, late | 4 | 4 | 6 | 0.691462 | 60,338.42 |
+| Bermudan | 1 | 4 | 6 | 0.691462 | 162,950.42 |
+
+### Why the principal schedule matters
+
+![Five-year swaps and CDS, with the first principal lasting one year and each subsequent amount lasting two years](docs/figures/notionals.png)
+
+All three principal profiles have an arithmetic mean of USD 8m. Weighting by interval length gives **USD 7.2m, 8m and 8.8m**. Relative to level principal, the amortising and accreting profiles change EAD by −10% and +10% for both swaps and single-name CDS.
+
+The [15-trade study](saccr/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. The instrument cases use supplied marks and analytical checks. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
+
 ## Independent comparison
+
+This bilateral counterparty exposure engine reproduces **all five Basel CRE99 portfolios** at published precision. A second implementation agrees on **46 of 49 matched cases**. The three exceptions involve a six-month swap. The largest difference in exposure at default (EAD) is **USD 18,533.45** against a four-year receiver.
+
+![Contribution of supervisory duration and rates aggregation to the three EAD differences in USD](docs/figures/benchmark-gaps.png)
 
 The engine and [sa-ccr-python](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070423486a99d17268dc5b9863f31f8fc3) receive the same trade economics, marks and margin terms. Each calculation runs separately. The offline comparison reads input-hashed external results and recalculates the engine side. It covers pre-cap EAD, with no binding caps on these books.
 
@@ -100,7 +124,25 @@ source .venv/bin/activate
 python -m pip install -e ".[app,notebook]"
 ~~~
 
-Start with the offline comparison. It prints **46/49** matched cases, lists the three differences and writes the eight-sheet audit. In Streamlit, select **Validation**. The notebook reproduces the same comparison in section 8.
+Run the 15 instrument cases and export their audit. Select **Instruments** in Streamlit or open section 9 of the notebook. The study script uses the base installation. The chart export requires the notebook extra.
+
+~~~bash
+python scripts/instrument_study.py --audit scratch/instruments.xlsx
+python scripts/validate_instruments.py -v
+python -m streamlit run scripts/dashboard.py
+~~~
+
+To edit the contracts, write a fresh portfolio directory and calculate it through the ordinary CLI. Unchanged inputs produce a control total of **USD 3,648,477.24** across the 15 standalone sets. This total adds alternative cases and has no investment interpretation.
+
+~~~bash
+saccr instruments --output-dir scratch/instruments
+saccr calculate --portfolio scratch/instruments --output scratch/replay.xlsx
+python scripts/instrument_study.py --figures docs/figures
+~~~
+
+### Reproduce the independent comparison
+
+Run the offline comparison. It prints **46/49** matched cases, lists the three differences and writes the eight-sheet audit. In Streamlit, select **Validation**. The notebook reproduces the same comparison in section 8.
 
 ~~~bash
 python scripts/compare_engines.py --audit scratch/benchmark.xlsx
@@ -166,13 +208,13 @@ The engine implements bilateral Basel SA-CCR with single, split and shared margi
 
 | Asset class | Supported products |
 |---|---|
-| Rates | Fixed-for-floating and single-currency basis swaps, FRAs, European swaptions, caps and floors |
-| FX | Deliverable forwards and European options with two leg amounts |
-| Credit | Single-name and index CDS and European options, CDO tranches and nth-to-default |
-| Equity | Forwards, swaps, index swaps, European and cash-or-nothing single-name options |
-| Commodities | Forwards, swaps and European options across four hedging groups |
+| Rates | Fixed and scheduled principal on vanilla and basis swaps, FRAs, European and Bermudan swaptions, caps and floors |
+| FX | Deliverable forwards and European, American, Bermudan and Asian options with two leg amounts |
+| Credit | Fixed and scheduled single-name and index CDS, European credit options, CDO tranches and nth-to-default |
+| Equity | Forwards, swaps, index swaps, European, American, Bermudan and Asian options, single-name cash and asset digitals |
+| Commodities | Forwards, swaps and European, American, Bermudan and Asian options across four hedging groups |
 
-The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next milestone covers variable-notional rate and credit schedules. [Roadmap](docs/roadmap.md)
+The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next milestone expands the public-data calibration and tests it on held-out observations. [Roadmap](docs/roadmap.md)
 
 | Directory | Contents |
 |---|---|
