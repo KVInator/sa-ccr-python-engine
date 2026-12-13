@@ -1,12 +1,34 @@
 # SA-CCR Python Engine
 
+This bilateral counterparty exposure engine reproduces **all five Basel CRE99 portfolios** at published precision. A second implementation agrees on **46 of 49 matched cases**. The three exceptions involve a six-month swap. The largest difference in exposure at default (EAD) is **USD 18,533.45** against a four-year receiver.
+
+![Contribution of supervisory duration and rates aggregation to the three EAD differences in USD](docs/figures/benchmark-gaps.png)
+
+[Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
+
+## Independent comparison
+
+The engine and [sa-ccr-python](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070423486a99d17268dc5b9863f31f8fc3) receive the same trade economics, marks and margin terms. Each calculation runs separately. The offline comparison reads input-hashed external results and recalculates the engine side. It covers pre-cap EAD, with no binding caps on these books.
+
+| Test | Within tolerance | What the result establishes |
+|---|---:|---|
+| Published Basel checks | 15 / 15 | Replacement cost, add-on and EAD across five examples |
+| External portfolio comparisons | 46 / 49 | All five examples, all 40 stress cases and one of four tenor diagnostics |
+| External stage comparisons | 711 / 726 | Each six-month case differs at five stages, beginning with adjusted notional |
+
+**Why the sign changes.** The six-month payer alone produces USD 10,558.06 less EAD in this engine. Against a four-year receiver, the smaller payer exposure weakens the hedge. Duration then adds USD 10,558.06 to the difference and bucket aggregation adds another USD 7,975.39. [Full attribution, source code links and limits](docs/validation.md#independent-implementation)
+
+### How much does the hedge help?
+
+![Pre-cap EAD for 40 combinations of hedge direction, margin period and signed cash collateral](docs/figures/benchmark-stresses.png)
+
+Each row pairs two USD 10m swaps with the same combined USD 80,000 mark. At ten business days and USD 80,000 received, changing the two-year payer to a receiver reduces EAD from **USD 154,665 to USD 100,204**. Additional collateral still lowers potential future exposure (PFE) after replacement cost reaches zero. These are synthetic sensitivities with fixed marks.
+
+## Legal sets and margin agreements
+
 How much does legal netting change exposure at default (EAD)? On two synthetic USD swaps with **USD 60,000 net cash received**, EAD is **USD 44,386.91** under one legal set and **USD 176,118.62** when two legal sets share one margin agreement. Both the loss of close-out offsets and the change in potential future exposure (PFE) matter.
 
 ![Scaled replacement cost and potential future exposure across seven arrangements](docs/figures/agreements.png)
-
-[Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md)
-
-## Legal sets and margin agreements
 
 The one-year USD 12m pay-fixed swap has a +120,000 mark. The USD 4m receive-fixed swap has a −40,000 mark. All amounts below are USD. Positive cash represents collateral received. The first four rows use one legal set. The final three use two legal sets sharing a single agreement.
 
@@ -78,6 +100,16 @@ source .venv/bin/activate
 python -m pip install -e ".[app,notebook]"
 ~~~
 
+Start with the offline comparison. It prints **46/49** matched cases, lists the three differences and writes the eight-sheet audit. In Streamlit, select **Validation**. The notebook reproduces the same comparison in section 8.
+
+~~~bash
+python scripts/compare_engines.py --audit scratch/benchmark.xlsx
+python scripts/validate_benchmarks.py -v
+python -m streamlit run scripts/dashboard.py
+~~~
+
+### Reproduce the agreement study
+
 Reproduce the seven rows and export the shared-receipt audit. The second command prints **Portfolio EAD USD 176,118.62** and writes the workbook and a new input directory.
 
 ~~~bash
@@ -140,7 +172,7 @@ The engine implements bilateral Basel SA-CCR with single, split and shared margi
 | Equity | Forwards, swaps, index swaps, European and cash-or-nothing single-name options |
 | Commodities | Forwards, swaps and European options across four hedging groups |
 
-The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next milestone compares matched portfolios against a second implementation. [Roadmap](docs/roadmap.md)
+The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. The next milestone covers variable-notional rate and credit schedules. [Roadmap](docs/roadmap.md)
 
 | Directory | Contents |
 |---|---|
