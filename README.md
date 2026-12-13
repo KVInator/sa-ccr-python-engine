@@ -4,6 +4,30 @@ A bilateral Basel SA-CCR engine for rates, FX, credit, equity and commodity deri
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## What changes when the marks move?
+
+Raising a flat curve from 3% to 4% increases exposure at default (EAD) from **EUR 0.91m to EUR 5.39m** on 24 synthetic swaps. The supervisory add-on stays at EUR 548,309. The higher trade values increase replacement cost and remove the discount to potential future exposure.
+
+![Exposure by flat EUR curve, split into scaled replacement cost and potential future exposure](docs/figures/curves.png)
+
+| Curve | Net mark | Replacement cost | PFE | Final EAD | Change from 3% |
+|---|---:|---:|---:|---:|---:|
+| 2% | −4,822,223 | 403,591 | 44,551 | 627,398 | −281,109 |
+| 3% | −453,037 | 435,931 | 213,002 | 908,507 | 0 |
+| 4% | 3,604,895 | 3,304,895 | 548,309 | 5,394,486 | +4,485,979 |
+
+Amounts are EUR, rounded after aggregation. [QuantLib](scripts/price_swaps.py) values the same trades on each curve. A discounted cash-flow check reconciles all 72 marks. Four legal sets keep their original collateral. At 2%, the negative portfolio mark hides positive exposure in individual sets.
+
+## Does the public sample hold up out of time?
+
+The [six-week study](docs/market-study.md) retains **6,814,668 of 29,300,528** DTCC messages from 180 daily archives. Four weeks determine the generator. Two later weeks test its size, currency and maturity distributions. The largest miss comes from FX forwards.
+
+![Median USD notional gap between generated samples and the two-week holdout](docs/figures/holdout.png)
+
+The FX median falls from USD 9.13m in the fit window to USD 2.68m in the holdout. The generated median is USD 8.31m. A close tenor mix therefore provides little assurance about size. Single-name CDS also depends on the reporting population. The CFTC and SEC holdout medians are USD 55m and USD 2m respectively.
+
+The public data describe reported flows. The EUR experiment uses a separate synthetic book. [Archive filters and coverage](docs/market-study.md#public-sample) · [Matched swap terms](docs/market-study.md#matched-eur-swaps) · [Rebuild the evidence](docs/market-study.md#reproduction)
+
 ## How contract terms change exposure
 
 A Bermudan swaption and a European swaption both expire in year 4 and have a supervisory delta of **0.691462**. Yet the Bermudan produces **USD 162,950** of exposure at default (EAD), compared with **USD 60,338** for the European. The first exercise date changes the duration used for the add-on.
@@ -24,7 +48,7 @@ These synthetic payer swaptions share USD 8m principal, a 4% underlying rate, a 
 
 All three principal profiles have an arithmetic mean of USD 8m. Weighting by interval length gives **USD 7.2m, 8m and 8.8m**. Relative to level principal, the amortising and accreting profiles change EAD by −10% and +10% for both swaps and single-name CDS.
 
-The [15-trade study](saccr/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. The instrument cases use supplied marks and analytical checks. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
+The [15-trade study](saccr/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. A [separate numerical calculation](docs/validation.md#numerical-instrument-reference) agrees on **61 of 61 stages** across the 15 fixtures. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
 
 ## Independent comparison
 
@@ -122,6 +146,14 @@ Python 3.10 or newer. From the repository root on macOS or Linux:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[app,notebook]"
+~~~
+
+Select **Market study** in the dashboard or run section 10 of the notebook. The included snapshots work offline. The workbook contains archive counts, distribution comparisons, trade marks, netting sets and numerical checks.
+
+~~~bash
+python scripts/market_study.py --audit scratch/market.xlsx
+python scripts/validate_market.py -v
+python -m streamlit run scripts/dashboard.py
 ~~~
 
 Run the 15 instrument cases and export their audit. Select **Instruments** in Streamlit or open section 9 of the notebook. The study script uses the base installation. The chart export requires the notebook extra.
