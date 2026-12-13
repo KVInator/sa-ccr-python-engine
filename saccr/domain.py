@@ -66,6 +66,7 @@ PRODUCTS: Mapping[str, ProductSpec] = MappingProxyType(
         "equity_index_swap": spec(Asset.EQUITY, "long short", index=True),
         "equity_option": spec(Asset.EQUITY, "buy sell", "option"),
         "equity_index_option": spec(Asset.EQUITY, "buy sell", "option", index=True),
+        "digital_asset_option": spec(Asset.EQUITY, "buy sell", "asset_digital"),
         "digital_cash_option": spec(Asset.EQUITY, "buy sell", "digital"),
         "commodity_forward": spec(Asset.COMMODITY, "long short"),
         "commodity_swap": spec(Asset.COMMODITY, "long short"),
@@ -271,7 +272,7 @@ class Trade:
                 f"{self.product}: unsupported exercise style {self.exercise_style!r}",
             )
         self._validate_risk_factors()
-        if self.spec.form in {"option", "digital"}:
+        if self.spec.form in {"option", "digital", "asset_digital"}:
             self._validate_option()
         else:
             require(
@@ -400,6 +401,13 @@ class Trade:
             require(self.settlement in {None, "cash"}, "only cash-settled expiry is supported")
             maturity = self.expiry_years
         require(self.maturity_years == maturity, "maturity does not match option settlement")
+        if self.spec.form == "asset_digital":
+            require(
+                self.risk_factor == "spot"
+                and positive(self.strike)
+                and self.underlying == self.unit_price,
+                "asset digital requires a positive strike and one consistent share price",
+            )
         if self.spec.form == "digital":
             require(
                 positive(self.cash_payout) and positive(self.strike),

@@ -149,6 +149,24 @@ class LegalSet:
     market_value: float
 
 
+def asset_digital_legs(trade: Trade) -> tuple[Trade, Trade]:
+    """Replicate the asset payoff before applying the digital collar to the cash leg."""
+    require(trade.product == "digital_asset_option", "expected an asset digital")
+    direction = trade.direction
+    if trade.option_type == "put":
+        direction = "sell" if direction == "buy" else "buy"
+    vanilla = replace(trade, product="equity_option", direction=direction, market_value=0.0)
+    cash = replace(
+        trade,
+        product="digital_cash_option",
+        quantity=None,
+        unit_price=None,
+        cash_payout=trade.quantity * trade.strike,
+        market_value=0.0,
+    )
+    return vanilla, cash
+
+
 class SaccrEngine:
     """Evaluate a bilateral portfolio using the Basel CRE52 parameter set."""
 
@@ -282,7 +300,7 @@ class SaccrEngine:
         require(bool(payments), f"{trade.trade_id}: premium schedule is required")
         if trade.premium_treatment == "sold_option_zero":
             require(
-                trade.spec.form in {"option", "scheduled", "digital"}
+                trade.spec.form in {"option", "scheduled", "digital", "asset_digital"}
                 and trade.direction == "sell"
                 and all(p.paid for p in payments)
                 and trade.remaining_payment_obligation is False,
@@ -416,6 +434,12 @@ class SaccrEngine:
     def _components(
         self, trade: Trade, periods: list[OptionPeriod], portfolio: Portfolio
     ) -> list[TradeExposure]:
+        if trade.spec.form == "asset_digital":
+            vanilla, cash = asset_digital_legs(trade)
+            return [
+                self._trade_exposure(vanilla, "vanilla", portfolio),
+                self._trade_exposure(cash, "strike_cash", portfolio),
+            ]
         if trade.spec.form != "scheduled":
             return [self._trade_exposure(trade, "trade", portfolio)]
         require(bool(periods), "cap or floor requires an option schedule")
