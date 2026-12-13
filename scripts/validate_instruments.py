@@ -12,7 +12,7 @@ from saccr import InputError, SaccrEngine
 from saccr.agreements import AgreementBook, AgreementEngine, Membership
 from saccr.domain import ExerciseDate, Margin, NotionalPeriod, Portfolio
 from saccr.engine import asset_digital_legs
-from saccr.instruments import InstrumentStudy
+from saccr.instruments import InstrumentStudy, instrument_checks
 from saccr.io import parse_portfolio, portfolio_files
 
 
@@ -32,6 +32,11 @@ class InstrumentChecks(unittest.TestCase):
             notional_periods=tuple(p for p in self.book.notional_periods if p.trade_id == name),
             exercise_dates=tuple(d for d in self.book.exercise_dates if d.trade_id == name),
         )
+
+    def test_numerical_reference(self):
+        rows = instrument_checks(self.study)
+        self.assertEqual(len(rows), 61)
+        self.assertEqual([r for r in rows if not r["match"]], [])
 
     def test_weights(self):
         for product, factor in (("Swap", 0.005), ("CDS", 0.0054)):

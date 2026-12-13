@@ -1,10 +1,21 @@
 """Matched single-trade portfolios for schedule and option diagnostics."""
 
+import json
 from dataclasses import replace
 from datetime import date
+from importlib.resources import files
 from math import fsum
+from pathlib import Path
 
-from .domain import ExerciseDate, FxSnapshot, NettingTerms, NotionalPeriod, Portfolio, Trade
+from .domain import (
+    ExerciseDate,
+    FxSnapshot,
+    NettingTerms,
+    NotionalPeriod,
+    Portfolio,
+    Trade,
+    require,
+)
 from .engine import asset_digital_legs
 from .io import LoadedPortfolio, parse_portfolio, portfolio_files
 from .report import Record
@@ -178,3 +189,40 @@ class InstrumentStudy:
                 )
             )
         return rows
+
+
+def instrument_checks(study: InstrumentStudy, reference: Path | None = None) -> list[Record]:
+    """Compare two independent price bumps with the production stages."""
+    path = reference or files("saccr").joinpath("instrument_reference.json")
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    require(
+        snapshot["inputs"] == study.exposures.source.source_hashes, "stale instrument reference"
+    )
+    require(set(snapshot["cases"]) == set(study.results), "instrument reference coverage mismatch")
+    checks = []
+    for row in study.rows():
+        coarse, fine = snapshot["cases"][row["case"]]
+        stages = {"effective", "addon", "ead"}
+        if row["notional"] is not None:
+            stages.add("principal")
+        if row["expiry"] is not None and row["delta"] is not None:
+            stages.add("delta")
+        require(coarse.keys() == fine.keys() == stages, "incomplete instrument stages")
+        for field in sorted(stages):
+            value = row["notional" if field == "principal" else field]
+            gap = value - fine[field]
+            drift = fine[field] - coarse[field]
+            tolerance = 1e-8 if field == "delta" else 0.01
+            checks.append(
+                dict(
+                    case=row["case"],
+                    stage=field,
+                    engine=value,
+                    reference=fine[field],
+                    difference=gap,
+                    bump_change=drift,
+                    tolerance=tolerance,
+                    match=max(abs(gap), abs(drift)) <= tolerance,
+                )
+            )
+    return checks
