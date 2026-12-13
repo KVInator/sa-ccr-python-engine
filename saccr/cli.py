@@ -7,6 +7,7 @@ from pathlib import Path
 from .agreement_study import AgreementCase, AgreementRun, agreement_source
 from .demo import DEMO_COUNTERPARTIES, DEMO_SEED, DEMO_TRADES_PER_COUNTERPARTY, generate_demo
 from .domain import InputError
+from .instruments import instrument_portfolio
 from .io import agreement_files, load_agreements, load_portfolio, write_inputs, write_portfolio
 from .scenarios import ExposureStudy, MarginShocks, Scenario
 
@@ -19,6 +20,8 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("--seed", type=int, default=DEMO_SEED)
     demo.add_argument("--counterparties", type=int, default=DEMO_COUNTERPARTIES)
     demo.add_argument("--trades-per-counterparty", type=int, default=DEMO_TRADES_PER_COUNTERPARTY)
+    instruments = commands.add_parser("instruments", help="write the matched instrument examples")
+    instruments.add_argument("--output-dir", type=Path, required=True)
     calculate = commands.add_parser(
         "calculate", help="calculate exposure and export the audit workbook"
     )
@@ -42,6 +45,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "instruments":
+            portfolio = instrument_portfolio()
+            write_portfolio(portfolio, args.output_dir)
+            print(f"Wrote {len(portfolio.trades)} instrument cases to {args.output_dir}")
+            return 0
         if args.command == "demo":
             portfolio = generate_demo(args.seed, args.counterparties, args.trades_per_counterparty)
             write_portfolio(portfolio, args.output_dir)
