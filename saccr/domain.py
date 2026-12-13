@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
-from math import isfinite
+from math import fsum, isfinite
 from types import MappingProxyType
 
 
@@ -286,7 +286,14 @@ class Trade:
     def _validate_risk_factors(self) -> None:
         if self.asset in {Asset.RATES, Asset.CREDIT} and self.spec.form != "scheduled":
             require(time_window(self.start_years, self.end_years), "require 0 ≤ S < E")
-            require(positive(self.notional), "notional must be positive")
+            require(
+                positive(self.notional)
+                or (
+                    self.notional is None
+                    and self.product in {"irs", "basis_swap", "cds", "cds_index"}
+                ),
+                "notional must be positive",
+            )
             if self.spec.form in {"linear", "tranche"}:
                 valid_maturity = self.maturity_years == self.end_years
                 if self.product == "fra":
@@ -399,6 +406,46 @@ class Trade:
 
 
 @dataclass(frozen=True)
+class NotionalPeriod:
+    trade_id: str
+    start_years: float
+    end_years: float
+    notional: float
+
+    def __post_init__(self) -> None:
+        require(
+            time_window(self.start_years, self.end_years) and positive(self.notional),
+            f"{self.trade_id}: invalid notional period",
+        )
+
+
+@dataclass(frozen=True)
+class NotionalSchedule:
+    periods: tuple[NotionalPeriod, ...]
+
+    @classmethod
+    def for_trade(cls, trade: Trade, rows: list[NotionalPeriod]) -> NotionalSchedule:
+        ordered = tuple(sorted(rows, key=lambda p: p.start_years))
+        require(
+            bool(ordered)
+            and ordered[0].start_years == trade.start_years
+            and ordered[-1].end_years == trade.end_years
+            and all(a.end_years == b.start_years for a, b in zip(ordered, ordered[1:])),
+            f"{trade.trade_id}: notional schedule must cover S to E without gaps or overlaps",
+        )
+        return cls(ordered)
+
+    def weight(self, row: NotionalPeriod) -> float:
+        return (row.end_years - row.start_years) / (
+            self.periods[-1].end_years - self.periods[0].start_years
+        )
+
+    @property
+    def average(self) -> float:
+        return fsum(p.notional * self.weight(p) for p in self.periods)
+
+
+@dataclass(frozen=True)
 class OptionPeriod:
     trade_id: str
     start_years: float
@@ -490,8 +537,26 @@ class Portfolio:
     premium_payments: tuple[PremiumPayment, ...] = ()
     rate_shifts: Mapping[str, float] = field(default_factory=dict)
     collateral: tuple[CollateralPosition, ...] = ()
+    notional_periods: tuple[NotionalPeriod, ...] = ()
+    schedules: Mapping[str, NotionalSchedule] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
+        variable = {
+            t.trade_id: t
+            for t in self.trades
+            if t.product in {"irs", "basis_swap", "cds", "cds_index"} and t.notional is None
+        }
+        grouped = {key: [] for key in variable}
+        for row in self.notional_periods:
+            require(
+                row.trade_id in variable,
+                f"{row.trade_id}: schedule requires a supported trade with blank notional",
+            )
+            grouped[row.trade_id].append(row)
+        schedules = {
+            key: NotionalSchedule.for_trade(t, grouped[key]) for key, t in variable.items()
+        }
+        object.__setattr__(self, "schedules", MappingProxyType(schedules))
         for currency, shift in self.rate_shifts.items():
             require(
                 currency_code(currency) and isfinite(shift) and shift >= 0,

@@ -21,6 +21,7 @@ from .domain import (
     InputError,
     Margin,
     NettingTerms,
+    NotionalPeriod,
     OptionPeriod,
     Portfolio,
     PremiumPayment,
@@ -30,8 +31,14 @@ from .domain import (
 
 AGREEMENT_FILES = ("agreements.csv", "memberships.csv", "agreement_collateral.csv")
 REQUIRED_FILES = ("portfolio.json", "fx_rates.csv", "trades.csv", "netting_sets.csv")
-OPTIONAL_FILES = ("option_periods.csv", "premium_payments.csv", "collateral.csv")
+OPTIONAL_FILES = (
+    "notional_periods.csv",
+    "option_periods.csv",
+    "premium_payments.csv",
+    "collateral.csv",
+)
 TABLE_TYPES = {
+    "notional_periods.csv": NotionalPeriod,
     "trades.csv": Trade,
     "netting_sets.csv": NettingTerms,
     "option_periods.csv": OptionPeriod,
@@ -147,6 +154,7 @@ def parse_portfolio(files: Mapping[str, bytes]) -> LoadedPortfolio:
         tables["option_periods.csv"],
         tables["premium_payments.csv"],
         shifts,
+        notional_periods=tables["notional_periods.csv"],
         collateral=tables["collateral.csv"],
     )
     hashes = {
@@ -222,6 +230,7 @@ def portfolio_files(portfolio: Portfolio) -> dict[str, bytes]:
         ("netting_sets.csv", NettingTerms, portfolio.netting_sets),
         ("option_periods.csv", OptionPeriod, portfolio.option_periods),
         ("premium_payments.csv", PremiumPayment, portfolio.premium_payments),
+        ("notional_periods.csv", NotionalPeriod, portfolio.notional_periods),
         ("collateral.csv", CollateralPosition, portfolio.collateral),
     ):
         if rows or name in REQUIRED_FILES:

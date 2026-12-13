@@ -374,7 +374,9 @@ class SaccrEngine:
                 return leg1
             return max(leg1, leg2)
         if duration is not None:
-            return fx.to_reporting(trade.notional, trade.currency) * duration
+            schedule = portfolio.schedules.get(trade.trade_id)
+            amount = schedule.average if schedule else trade.notional
+            return fx.to_reporting(amount, trade.currency) * duration
         return fx.to_reporting(trade.quantity * trade.unit_price, trade.currency)
 
     @staticmethod

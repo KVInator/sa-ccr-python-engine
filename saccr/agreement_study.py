@@ -12,7 +12,7 @@ from openpyxl import Workbook
 from .agreements import AgreementBook, AgreementEngine, Membership
 from .domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
 from .io import AgreementSource, agreement_files, parse_agreements
-from .report import Record, _component, _sheet, write_atomic
+from .report import Record, _component, _sheet, lifecycle_sheets, write_atomic
 from .rules import ALPHA
 
 
@@ -190,6 +190,7 @@ class AgreementRun:
             ),
         )
         _sheet(book, "Legal sets", (asdict(t) for t in p.netting_sets))
+        lifecycle_sheets(book, p)
         _sheet(book, "Trades", (asdict(t) for t in p.trades))
         if p.option_periods:
             _sheet(book, "Option periods", (asdict(t) for t in p.option_periods))

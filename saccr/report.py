@@ -189,6 +189,23 @@ def _sheet(book: Workbook, name: str, rows: Iterable[Record]) -> None:
     sheet.auto_filter.ref = f"A1:{get_column_letter(len(columns))}{row_count}"
 
 
+def schedule_rows(portfolio: Portfolio) -> Iterable[Record]:
+    for schedule in portfolio.schedules.values():
+        average = schedule.average
+        for period in schedule.periods:
+            yield {
+                **asdict(period),
+                "weight": schedule.weight(period),
+                "weighted_notional": period.notional * schedule.weight(period),
+                "average_notional": average,
+            }
+
+
+def lifecycle_sheets(book: Workbook, portfolio: Portfolio) -> None:
+    if portfolio.schedules:
+        _sheet(book, "Notional Schedule", schedule_rows(portfolio))
+
+
 def _trade_row(trade: Trade) -> Record:
     return asdict(trade)
 
@@ -221,6 +238,7 @@ def _write_workbook(
     _sheet(book, "Netting Sets", summary_rows(results))
     if portfolio.collateral:
         _sheet(book, "Collateral", (row for item in results for row in collateral_rows(item)))
+    lifecycle_sheets(book, portfolio)
     _sheet(book, "Trades", (_trade_row(t) for t in portfolio.trades))
     _sheet(
         book,
