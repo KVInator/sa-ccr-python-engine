@@ -455,3 +455,77 @@ def digital_chart(rows: Sequence[Record], kind: str) -> alt.LayerChart:
         "Solid payoff and dashed collar approximation   ·   Strike USD 100, collar USD 95 to 105",
         240,
     )
+
+
+def holdout_chart(rows):
+    base = alt.Chart(alt.Data(values=rows)).encode(
+        y=alt.Y("family:N", sort="-x", title=None),
+        x=alt.X(
+            "median_gap:Q",
+            axis=alt.Axis(format="+.0%"),
+            title="Generated median / holdout median − 1",
+            scale=alt.Scale(
+                domain=[-0.45, max(2.65, max(r["median_gap"] for r in rows) * 1.25)], nice=False
+            ),
+        ),
+        tooltip=[
+            "family:N",
+            alt.Tooltip("observed_usd:Q", format=",.0f"),
+            alt.Tooltip("generated_usd:Q", format=",.0f"),
+        ],
+    )
+    bars = base.mark_bar(size=18).encode(
+        color=alt.condition(
+            "datum.median_gap > 0.25 || datum.median_gap < -0.25", alt.value(OCHRE), alt.value(TEAL)
+        )
+    )
+    labels = base.mark_text(dx=7, align="left").encode(text=alt.Text("median_gap:Q", format="+.1%"))
+    zero = alt.Chart(alt.Data(values=[{}])).mark_rule(color=INK).encode(x=alt.datum(0))
+    return _style(
+        bars + zero + labels,
+        "Where does the fitted sample miss?",
+        "USD notional • orange marks absolute gaps above 25% • holdout 30 Nov to 11 Dec 2026",
+        260,
+    )
+
+
+def curve_chart(rows):
+    data = [
+        dict(
+            curve=f"{r['rate']:.0%}",
+            component=k,
+            value=r[field] * 1.4 / 1e6,
+            order=i,
+            total=r["ead"] / 1e6,
+        )
+        for r in rows
+        for i, (k, field) in enumerate(
+            (("Replacement cost", "rc"), ("Potential future exposure", "pfe"))
+        )
+    ]
+    base = alt.Chart(alt.Data(values=data)).encode(y=alt.Y("curve:N", title="Flat curve"))
+    bars = base.mark_bar(size=32).encode(
+        x=alt.X(
+            "value:Q", stack="zero", title="EAD (EUR millions)", scale=alt.Scale(domain=[0, 6.4])
+        ),
+        color=alt.Color(
+            "component:N",
+            scale=alt.Scale(
+                domain=["Replacement cost", "Potential future exposure"], range=[BLUE, TEAL]
+            ),
+            legend=alt.Legend(title=None, orient="bottom"),
+        ),
+        order="order:Q",
+        tooltip=["component:N", alt.Tooltip("value:Q", format=".3f")],
+    )
+    labels = (
+        base.transform_filter("datum.order == 0")
+        .mark_text(align="left", dx=7)
+        .encode(x="total:Q", text=alt.Text("total:Q", format=".3f"))
+    )
+    return _style(
+        bars + labels,
+        "How much does the swap book move?",
+        "24 synthetic EUR swaps • each component includes alpha of 1.4 • no binding caps",
+        175,
+    )
