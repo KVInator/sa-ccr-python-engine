@@ -73,6 +73,7 @@ PRODUCTS: Mapping[str, ProductSpec] = MappingProxyType(
         "commodity_option": spec(Asset.COMMODITY, "buy sell", "option"),
     }
 )
+SCHEDULE_PRODUCTS = frozenset({"irs", "basis_swap", "cds", "cds_index"})
 SINGLE_NAME_RATINGS = frozenset({"AAA", "AA", "A", "BBB", "BB", "B", "CCC"})
 INDEX_GRADES = frozenset({"IG", "SG"})
 COMMODITY_GROUPS = frozenset({"energy", "metals", "agriculture", "other"})
@@ -304,10 +305,7 @@ class Trade:
             require(time_window(self.start_years, self.end_years), "require 0 ≤ S < E")
             require(
                 positive(self.notional)
-                or (
-                    self.notional is None
-                    and self.product in {"irs", "basis_swap", "cds", "cds_index"}
-                ),
+                or (self.notional is None and self.product in SCHEDULE_PRODUCTS),
                 "notional must be positive",
             )
             if self.spec.form in {"linear", "tranche"}:
@@ -588,7 +586,7 @@ class Portfolio:
         variable = {
             t.trade_id: t
             for t in self.trades
-            if t.product in {"irs", "basis_swap", "cds", "cds_index"} and t.notional is None
+            if t.product in SCHEDULE_PRODUCTS and t.notional is None
         }
         grouped = {key: [] for key in variable}
         for row in self.notional_periods:

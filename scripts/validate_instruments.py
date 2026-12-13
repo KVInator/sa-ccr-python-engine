@@ -47,6 +47,54 @@ class InstrumentChecks(unittest.TestCase):
                 )
                 self.assertEqual(SaccrEngine().calculate(flat), SaccrEngine().calculate(p))
 
+    def test_foreign_basis_and_index_schedules(self):
+        for name, fields, factor in (
+            (
+                "Swap · Amortising",
+                dict(
+                    product="basis_swap",
+                    basis_first="A",
+                    basis_second="B",
+                    direction="receive_first",
+                ),
+                0.0025,
+            ),
+            ("CDS · Amortising", dict(product="cds_index", credit_grade="IG"), 0.0038),
+        ):
+            p = self.single(name)
+            fx = replace(p.fx, rates={"EUR": 1.2, "USD": 1.0})
+            t = replace(p.trades[0], currency="EUR", **fields)
+            (r,) = SaccrEngine().calculate(replace(p, fx=fx, trades=(t,)))
+            self.assertAlmostEqual(
+                r.ead, 7.2e6 * 1.2 * (1 - exp(-0.25)) / 0.05 * factor * 1.4, places=7
+            )
+
+    def test_spot_styles_across_classes(self):
+        for style in ("Asian", "American", "Bermudan"):
+            p = self.single("Equity · " + style)
+            fx = replace(p.fx, rates={"EUR": 1.2, "USD": 1.0})
+            for fields, vol in (
+                (dict(product="equity_index_option"), 0.75),
+                (dict(product="commodity_option", commodity_group="metals"), 0.7),
+                (
+                    dict(
+                        product="fx_option",
+                        currency="EUR",
+                        currency_2="USD",
+                        notional=1e6,
+                        notional_2=1.2e6,
+                        quantity=None,
+                        unit_price=None,
+                        reference=None,
+                    ),
+                    0.15,
+                ),
+            ):
+                t = replace(p.trades[0], **fields)
+                (r,) = SaccrEngine().calculate(replace(p, fx=fx, trades=(t,)))
+                expected = NormalDist().cdf(log(t.underlying / t.strike) / vol + vol / 2)
+                self.assertAlmostEqual(r.exposure.trades[0].supervisory_delta, expected, places=12)
+
     def test_forward_start_and_order(self):
         p = self.single("Swap · Level")
         t = replace(p.trades[0], start_years=1.0)
