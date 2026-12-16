@@ -4,6 +4,24 @@ A bilateral Basel SA-CCR engine for rates, FX, credit, equity and commodity deri
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## Would a better fit improve exposure accuracy?
+
+A model that weights FX trades by recent platform activity reduced the original exposure error from **+16.2% to +2.6%**. On two fresh reporting days the result reversed. The same model underestimated exposure by **30.8%**, compared with **19.9%** for the existing generator.
+
+![Matched FX exposure errors on the original holdout and two fresh reporting days](docs/figures/retest.png)
+
+The study compares five size models across 20 development weeks. Each model supplies sizes to the same 100 synthetic one-year forwards across ten netting sets. The reference takes its sizes from held-out transaction reports. All marks, directions and collateral terms stay fixed.
+
+| FX size source | Replay EAD, 30 Nov–11 Dec | Retest EAD, 14–15 Dec |
+|---|---:|---:|
+| Observed quantiles | $59.22m | $86.04m |
+| Conditional generator | $68.81m | $68.95m |
+| Platform challenger | $60.78m | $59.52m |
+
+**Decision.** Keep the conditional baseline. The platform challenger won 12 of 20 development weeks on distribution error. The fresh sample contains 1,091 reports over just two days, so neither method has established a durable advantage.
+
+The [validation report](docs/flow-validation.md) explains how the six-month panel of 396 FX and credit archives was filtered, why a change in platform mix matters more than a change in currency-pair mix, and how to reproduce the retest. The [executed notebook](notebooks/sa_ccr_analysis.ipynb) includes rolling diagnostics, distribution overlays and quantile comparisons in section 11.
+
 ## What changes when the marks move?
 
 Raising a flat curve from 3% to 4% increases exposure at default (EAD) from **EUR 0.91m to EUR 5.39m** on 24 synthetic swaps. The supervisory add-on stays at EUR 548,309. The higher trade values increase replacement cost and remove the discount to potential future exposure.
@@ -147,6 +165,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[app,notebook]"
 ~~~
+
+For the FX retest, open **Empirical validation** in Streamlit or section 11 of the notebook. The default run reads packaged evidence and recalculates all matched exposures offline.
+
+~~~bash
+python scripts/flow_study.py --audit scratch/validation.xlsx
+python scripts/validate_flow_study.py -v
+python -m streamlit run scripts/dashboard.py
+~~~
+
+[Rebuild the six-month study from public archives](docs/flow-validation.md#reproduction)
 
 Select **Market study** in the dashboard or run section 10 of the notebook. The included snapshots work offline. The workbook contains archive counts, distribution comparisons, trade marks, netting sets and numerical checks.
 
