@@ -137,15 +137,17 @@ class Evaluation:
         ]
         self.window("Replay", self.days.index("2026-11-30"), 10)
         self.window("Retest", self.days.index("2026-12-14"), 2)
-        for (family, day), group in self.frame.groupby(["family", "day"]):
-            self.results["daily"].append(
-                dict(
-                    day=day,
-                    family=LABELS[family],
-                    count=len(group),
-                    median=float(group.usd.median()),
+        for family, sample in self.frame.groupby("family"):
+            daily = sample.groupby("day").usd.agg(["size", "median"]).reindex(self.days)
+            for day, count, median in daily.fillna({"size": 0}).itertuples():
+                self.results["daily"].append(
+                    dict(
+                        day=day,
+                        family=LABELS[family],
+                        count=int(count),
+                        median=float(median) if count else None,
+                    )
                 )
-            )
         return self.results
 
 

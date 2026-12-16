@@ -26,6 +26,15 @@ class ValidationChecks(unittest.TestCase):
                 r["records"], sum(v for k, v in r.items() if k != "records" and isinstance(v, int))
             )
 
+    def test_empty_credit_days(self):
+        rows = self.data["daily"]
+        self.assertEqual(len({(r["family"], r["day"]) for r in rows}), 4 * 132)
+        empty = [r for r in rows if not r["count"]]
+        self.assertEqual(len(empty), 4)
+        self.assertTrue(
+            all(r["median"] is None and r["family"] == "CFTC single-name CDS" for r in empty)
+        )
+
     def test_frozen_replay(self):
         base = next(r for r in FlowStudy().rows if r["family"] == "FX forwards")
         (row,) = self.study.section("scores", "Replay", "Conditional")

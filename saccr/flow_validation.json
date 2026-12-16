@@ -20302,6 +20302,12 @@
       "median": 20000000.0
     },
     {
+      "day": "2026-07-03",
+      "family": "CFTC single-name CDS",
+      "count": 0,
+      "median": null
+    },
+    {
       "day": "2026-07-06",
       "family": "CFTC single-name CDS",
       "count": 5,
@@ -20572,6 +20578,12 @@
       "median": 87411685.0
     },
     {
+      "day": "2026-09-07",
+      "family": "CFTC single-name CDS",
+      "count": 0,
+      "median": null
+    },
+    {
       "day": "2026-09-08",
       "family": "CFTC single-name CDS",
       "count": 5,
@@ -20714,6 +20726,12 @@
       "family": "CFTC single-name CDS",
       "count": 7,
       "median": 200000000.0
+    },
+    {
+      "day": "2026-10-12",
+      "family": "CFTC single-name CDS",
+      "count": 0,
+      "median": null
     },
     {
       "day": "2026-10-13",
@@ -20906,6 +20924,12 @@
       "family": "CFTC single-name CDS",
       "count": 1,
       "median": 250000000.0
+    },
+    {
+      "day": "2026-11-26",
+      "family": "CFTC single-name CDS",
+      "count": 0,
+      "median": null
     },
     {
       "day": "2026-11-27",
