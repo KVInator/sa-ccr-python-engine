@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.2.0** · **Next milestone: v1.3, planned and unstarted**
+**Current version: v1.3.0** · **Next review: v1.4 valuation and attribution**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -8,7 +8,7 @@
 | v1.0 | Independent implementation comparison | Complete with three documented discrepancies |
 | v1.1 | Advanced instrument coverage | Complete |
 | v1.2 | Empirical calibration and QuantLib integration | Complete |
-| v1.3 | Empirical model validation and remediation | Next |
+| v1.3 | Empirical model validation and remediation | Complete with open validation findings |
 | v1.4 | Multi-asset valuation and EAD attribution | Proposed |
 | v1.5 | Monte Carlo exposure benchmarking | Proposed |
 | v2.0 | Final validation and publication | Proposed |
@@ -17,16 +17,9 @@
 
 **Question.** Why did the FX forward median fall from USD 9.13m in the fit window to USD 2.68m in the holdout while the generator produced USD 8.31m?
 
-An exploratory calculation reweighted the fit observations using holdout currency-pair shares on overlapping pairs. The resulting median was about USD 9.06m. Reproduce this calculation first, then investigate changes within pairs and possible reporting effects. The cause remains open.
+The [validation report](flow-validation.md) traces the shift to changes in reported platform mix and within-group amounts. The selected alternative lost its advantage on the two fresh days. Keep the conditional baseline and collect more non-overlapping retests before changing the generator.
 
-1. Expand to 6–12 months of public data where available. Track daily coverage, changes in reporting, censoring, missing fields and thin samples. Keep SEC and CFTC single-name CDS separate.
-2. Run rolling calibration and out-of-time tests. Measure drift using the Population Stability Index, Kolmogorov–Smirnov statistics, Wasserstein distances and bootstrap confidence intervals.
-3. Compare alternative distribution fits and portfolio generators against the frozen v1.2 baseline. Reserve fresh observations for evaluating remediation.
-4. Quantify the effect of calibration errors on EAD using matched portfolios with controlled netting, collateral and valuation assumptions.
-
-Publish distribution overlays, empirical CDFs, Q–Q plots, stability heatmaps and rolling performance charts in both the dashboard and executed notebook. Write a validation report covering evidence, severity, limitations, remediation, retest results and residual risk.
-
-**Review point.** Reassess the scope and priority of v1.4 and v1.5 after the validation results are available.
+**Review point.** Prioritise v1.4 attribution so changes in marks and collateral can be isolated from size assumptions. Reassess simulation scope after that comparison.
 
 ## v1.4 · Multi-asset valuation and EAD attribution
 

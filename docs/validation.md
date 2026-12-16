@@ -1,5 +1,7 @@
 # Numerical validation
 
+See the [empirical validation report](flow-validation.md) for distribution drift, model selection and matched exposure retests.
+
 ## Independent implementation
 
 The [external calculator](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070423486a99d17268dc5b9863f31f8fc3) is a separate open-source prototype. It supplies a second implementation for comparison. The [Basel rules and FAQs](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/52/inforce/2023-01-01/published/2020-06-05) and the published CRE99 examples provide the primary reference.
