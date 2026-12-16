@@ -9,6 +9,7 @@ from saccr.flow_study import FlowValidation
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", type=Path)
+    parser.add_argument("--figures", type=Path)
     args = parser.parse_args()
     study = FlowValidation()
     print("FX notional distributions and matched synthetic USD exposure")
@@ -22,6 +23,12 @@ def main():
         if args.audit.suffix.lower() != ".xlsx":
             parser.error("--audit requires an .xlsx file")
         study.write_audit(args.audit)
+    if args.figures:
+        from saccr.flow_charts import decision_chart, drift_chart
+
+        args.figures.mkdir(parents=True, exist_ok=True)
+        for name, chart in (("retest", decision_chart(study)), ("drift", drift_chart(study))):
+            chart.save(args.figures / (name + ".png"), scale_factor=1.5)
 
 
 if __name__ == "__main__":
