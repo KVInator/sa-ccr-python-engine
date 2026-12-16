@@ -37,21 +37,29 @@ COLUMNS = [
 ]
 
 
-def reports():
-    for i in range((LAST - FIRST).days + 1):
-        day = FIRST + timedelta(days=i)
+def reports(
+    first=FIRST, last=LAST, assets=("RATES", "FOREX", "CREDITS", "COMMODITIES", "EQUITIES", "SEC")
+):
+    for i in range((last - first).days + 1):
+        day = first + timedelta(days=i)
         if day.weekday() >= 5:
             continue
-        for asset in ("RATES", "FOREX", "CREDITS", "COMMODITIES", "EQUITIES", "SEC"):
+        for asset in assets:
             reg, group = ("SEC", "CREDITS") if asset == "SEC" else ("CFTC", asset)
             name = f"{reg}_CUMULATIVE_{group}_{day:%Y_%m_%d}.zip"
             yield day, asset, name, f"{URL}/{reg.lower()}/eod/{name}"
 
 
-def extract(path: Path, day: date, asset: str, fx: dict, cache: Path) -> dict:
+def extract(path: Path, day: date, asset: str, fx: dict, cache: Path, *, platform=False) -> dict:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     key = hashlib.sha256(
-        (digest + json.dumps(fx, sort_keys=True) + str(day) + asset).encode()
+        (
+            digest
+            + json.dumps(fx, sort_keys=True)
+            + str(day)
+            + asset
+            + ("platform" if platform else "")
+        ).encode()
     ).hexdigest()
     dest = cache / (key + ".npz")
     if dest.exists():
@@ -66,6 +74,8 @@ def extract(path: Path, day: date, asset: str, fx: dict, cache: Path) -> dict:
         return "skip"
 
     cols = COLUMNS if asset == "FOREX" else COLUMNS[:6]
+    if platform:
+        cols = cols + ["Platform identifier"]
     with zipfile.ZipFile(path) as z:
         (member,) = [f for f in z.namelist() if f.lower().endswith(".csv")]
         with z.open(member) as stream:
@@ -94,6 +104,8 @@ def extract(path: Path, day: date, asset: str, fx: dict, cache: Path) -> dict:
                     ccy = row["Notional currency-Leg 1"]
                     if family == "fx":
                         ccy = "/".join(sorted((ccy, row["Notional currency-Leg 2"])))
+                    if platform:
+                        ccy += "|" + (row["Platform identifier"] or "Missing")
                     selected[family + "|" + ccy].append((years, amount))
     total += counts.get("malformed_csv", 0)
     retained = sum(map(len, selected.values()))
