@@ -1,5 +1,7 @@
 # Portfolio input contract
 
+The optional schema_version in portfolio.json accepts the string "1.0". Omission selects the same schema and preserves legacy input hashes. Other versions fail at load time. Excel exports identify their format in the workbook Subject property as "SA-CCR audit schema 1.0".
+
 A portfolio is a directory of UTF-8 files. CSV rows use a header, a decimal point, and `true` or `false` for booleans. The generator writes the complete column headers for supported inputs.
 
 | File | Purpose |
