@@ -55,7 +55,7 @@ From the project root with the base package installed, the following commands ne
 
 ~~~bash
 python scripts/market_study.py --audit scratch/market.xlsx
-python scripts/validate_market.py -v
+python -m scripts.tests.test_market -v
 ~~~
 
 To rebuild from source, use a fresh directory for the instrument export. The final data command downloads large daily archives and caches reduced arrays locally. Delete the reduced-v1 cache after editing extraction rules. Upstream revisions may change the hashes. Compare outputs before replacing any snapshots.

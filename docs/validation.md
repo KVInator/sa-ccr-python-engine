@@ -48,9 +48,9 @@ The ordinary run needs only the base installation. The [frozen results](../saccr
 
 ~~~bash
 python scripts/compare_engines.py --audit scratch/benchmark.xlsx
-python scripts/validate_benchmarks.py -v
-python scripts/validate_agreements.py -v
-python scripts/validate_collateral.py -v
+python -m scripts.tests.test_benchmarks -v
+python -m scripts.tests.test_agreements -v
+python -m scripts.tests.test_collateral -v
 ~~~
 
 The comparison exits nonzero on a failed published check or any change to the expected exception set. Add `--strict` to require zero external differences beyond tolerance. That command exits 1 on the published snapshot. The regression suite also checks bucket boundaries, a separate orthogonal calculation, stress ordering, premium elections, stale inputs and workbook hashes.
@@ -114,7 +114,7 @@ USD 200,000. Applying alpha gives EAD of USD 160,483.64, USD 188,483.64
 and USD 300,483.64. The unmargined cap is checked independently using a
 maturity factor of 1 and a haircut scaling horizon of 259 business days.
 
-Run `python scripts/validate_collateral.py -v` from the installed checkout.
+Run `python -m scripts.tests.test_collateral -v` from the installed checkout.
 The checks include sovereign rating and maturity buckets, FX mismatch,
 different horizons, bank-posted and segregated positions, binding caps,
 input validity, workbook hashes and conversion of every demo netting set
@@ -124,7 +124,7 @@ See [reproduction commands](../README.md#reproduce-the-collateral-study).
 
 ## Margin agreement checks
 
-Run `python scripts/validate_agreements.py -v`. Eight checks cover seven matched cases, the MPOR dispute floor, a binding cap, collateral allocation across three sets, incomplete or duplicate membership, cross-counterparty links, inventory parity and workbook hashes. Analytical comparisons use seven decimal places in USD on these small deterministic cases.
+Run `python -m scripts.tests.test_agreements -v`. Eight checks cover seven matched cases, the MPOR dispute floor, a binding cap, collateral allocation across three sets, incomplete or duplicate membership, cross-counterparty links, inventory parity and workbook hashes. Analytical comparisons use seven decimal places in USD on these small deterministic cases.
 
 For a one-year USD swap, each million of notional contributes $10^6(1-e^{-0.05})/0.05$ times 0.5% before maturity weighting, or **USD 4,877.06**. The USD 12m payer and USD 4m receiver have signed marks of +120,000 and −40,000.
 
@@ -140,7 +140,7 @@ The two-agreement presets receive 80,000 and post 20,000. The single and mixed p
 
 ## Instrument lifecycle checks
 
-Run `python scripts/validate_instruments.py -v`. The analytical checks use analytic identities and matched inputs independently of the pinned external study. The new contracts are outside that study's coverage.
+Run `python -m scripts.tests.test_instruments -v`. The analytical checks use analytic identities and matched inputs independently of the pinned external study. The new contracts are outside that study's coverage.
 
 - Five-year swap and BBB CDS exposure is checked against the closed-form duration and the fixed-principal equivalent. Unequal periods, forward starts, reversed row order, FX translation, basis risk and index credit are exercised. Missing, overlapping, orphaned and duplicate sources of principal must fail.
 - A USD 8m physically settled Bermudan payer uses years 1 to 6 for duration and year 4 for final exercise. At a 4% strike and 4% reference rate, the delta is the standard normal CDF at 0.5. A separate normal distribution calculation checks delta across exercise styles and asset classes. Invalid endpoints, duplicates and missing opportunities fail validation.

@@ -85,9 +85,9 @@ Run from the repository root after installing the package. The first two command
 
 ~~~bash
 python scripts/flow_study.py --audit scratch/validation.xlsx
-python scripts/validate_flow_study.py -v
+python -m scripts.tests.test_flow_study -v
 python -m pip install -e ".[research,notebook]"
-python scripts/validate_flow_study.py -v
+python -m scripts.tests.test_flow_study -v
 python -m research.fit_flows --folder scratch/raw --output scratch/flow_validation.json
 cmp scratch/flow_validation.json saccr/flow_validation.json
 python scripts/flow_study.py --figures scratch/figures

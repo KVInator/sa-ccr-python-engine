@@ -170,7 +170,7 @@ For the FX retest, open **Empirical validation** in Streamlit or section 11 of t
 
 ~~~bash
 python scripts/flow_study.py --audit scratch/validation.xlsx
-python scripts/validate_flow_study.py -v
+python -m scripts.tests.test_flow_study -v
 python -m streamlit run scripts/dashboard.py
 ~~~
 
@@ -180,7 +180,7 @@ Select **Market study** in the dashboard or run section 10 of the notebook. The 
 
 ~~~bash
 python scripts/market_study.py --audit scratch/market.xlsx
-python scripts/validate_market.py -v
+python -m scripts.tests.test_market -v
 python -m streamlit run scripts/dashboard.py
 ~~~
 
@@ -188,7 +188,7 @@ Run the 15 instrument cases and export their audit. Select **Instruments** in St
 
 ~~~bash
 python scripts/instrument_study.py --audit scratch/instruments.xlsx
-python scripts/validate_instruments.py -v
+python -m scripts.tests.test_instruments -v
 python -m streamlit run scripts/dashboard.py
 ~~~
 
@@ -206,7 +206,7 @@ Run the offline comparison. It prints **46/49** matched cases, lists the three d
 
 ~~~bash
 python scripts/compare_engines.py --audit scratch/benchmark.xlsx
-python scripts/validate_benchmarks.py -v
+python -m scripts.tests.test_benchmarks -v
 python -m streamlit run scripts/dashboard.py
 ~~~
 
@@ -218,8 +218,8 @@ Reproduce the seven rows and export the shared-receipt audit. The second command
 python scripts/agreement_sensitivity.py --figure docs/figures/agreements.png
 saccr agreements --case received --output-dir scratch/shared --output scratch/shared.xlsx
 saccr agreements --portfolio scratch/shared --output scratch/replay.xlsx
-python scripts/validate_agreements.py -v
-python scripts/validate_collateral.py -v
+python -m scripts.tests.test_agreements -v
+python -m scripts.tests.test_collateral -v
 ~~~
 
 Select **Margin agreements** in the dashboard or use section 7 of the notebook. Both show trade coverage, collateral balances, group multipliers and the governing exposure. Choose **Portfolio stresses** for the larger simulated book.
@@ -238,7 +238,7 @@ The notebook's parameter cell selects the portfolio directory and audit output p
 Select **Collateral study** in the dashboard and choose one of the three inputs. The **Collateral comparison** tab shows matched results while **Netting sets** reconciles signed collateral and haircuts. In the notebook, set the first parameter cell's `COLLATERAL_CASE` to `cash`, `bond` or `fx-bond` for the same drill-down and workbook export.
 
 ~~~bash
-python scripts/validate_collateral.py -v
+python -m scripts.tests.test_collateral -v
 python scripts/collateral_sensitivity.py --output-dir scratch/collateral-study \
   --figure docs/figures/collateral-comparison.png
 saccr calculate --portfolio scratch/collateral-study/fx-bond \
