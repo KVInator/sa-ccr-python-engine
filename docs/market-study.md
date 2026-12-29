@@ -16,7 +16,7 @@ The [archive manifest](../saccr/market.json) records the URL, SHA-256 digest, da
 | Equity swaps | 4,272,949 | 2,080,612 | 8,200 | 8,428 |
 | Commodities | 54,599 | 24,746 | 220,000 | 260,007 |
 
-The [filters](../scripts/calibrate_dtcc.py) use FISN prefixes for OIS and fixed-floating swaps, deliverable forward proxies and single-stock or index equity swaps. CFTC credit uses exact corporate single-name and index labels. SEC adds senior and subordinated corporate names. The commodity sample covers the entire commodity file. These are proxy groups with different reporting populations. No cross-repository deduplication or lifecycle reconstruction is attempted.
+The [filters](../research/calibrate_dtcc.py) use FISN prefixes for OIS and fixed-floating swaps, deliverable forward proxies and single-stock or index equity swaps. CFTC credit uses exact corporate single-name and index labels. SEC adds senior and subordinated corporate names. The commodity sample covers the entire commodity file. These are proxy groups with different reporting populations. No cross-repository deduplication or lifecycle reconstruction is attempted.
 
 | First applicable exclusion | Messages |
 |---|---:|
@@ -64,10 +64,10 @@ To rebuild from source, use a fresh directory for the instrument export. The fin
 python -m pip install -e ".[research,notebook]"
 mkdir -p scratch
 python -m saccr instruments --output-dir scratch/reference-book
-python scripts/reference_instruments.py scratch/reference-book scratch/reference.json
+python -m research.reference_instruments scratch/reference-book scratch/reference.json
 python scripts/instrument_study.py --reference scratch/reference.json
-python scripts/price_swaps.py scratch/swap_marks.json
-python scripts/market_sample.py --folder scratch/raw --output scratch/market.json
+python -m research.price_swaps scratch/swap_marks.json
+python -m research.market_sample --folder scratch/raw --output scratch/market.json
 cmp scratch/market.json saccr/market.json
 cmp scratch/swap_marks.json saccr/swap_marks.json
 python scripts/market_study.py --figures scratch/figures

@@ -8,7 +8,7 @@ The [external calculator](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070
 
 ### Matched inputs and scope
 
-The [case definitions](../saccr/benchmark_cases.py) create separate single-set portfolios. Both calculations take the same terms, marks, direction, notional, reference entity, maturity and option economics. The [adapter](../scripts/capture_reference.py) runs the external trade, CSA, add-on, RC, PFE and EAD methods in a separate Python process. It bypasses the upstream example runner. No upstream source is vendored or patched.
+The [case definitions](../saccr/benchmark_cases.py) create separate single-set portfolios. Both calculations take the same terms, marks, direction, notional, reference entity, maturity and option economics. The [adapter](../research/capture_reference.py) runs the external trade, CSA, add-on, RC, PFE and EAD methods in a separate Python process. It bypasses the upstream example runner. No upstream source is vendored or patched.
 
 - **CRE99.** Values in thousands are scaled to USD. EUR hedge labels are retained with a unit translation factor because the stated notionals are already USD equivalents. The effective date of the Basel text is a run label. It carries no market observation. The bought receiver swaption maps to a purchased put. The oil forwards share one crude-oil type. Quantity times a synthetic unit price of one reproduces the stated commodity notionals. The fifth book has USD 50,000 VM and 150,000 independent collateral, giving 200,000 in total.
 - **Stress grid.** Two USD 10m swaps have fixed marks of +120,000 and −40,000. A seven-year payer faces a two-year payer or receiver. Remargin intervals of 1, 5, 11 and 31 business days produce effective MPORs of 10, 14, 20 and 40 days. Signed VM takes −50,000, 0, 80,000, 120,000 or 250,000. No threshold, MTA or independent amount applies. Holding marks constant isolates add-on and collateral mechanics.
@@ -60,7 +60,7 @@ A fresh external capture requires Git, the optional comparison dependencies and 
 ~~~bash
 python -m pip install -e ".[benchmark,notebook]"
 git clone https://github.com/sa-ccr/sa-ccr-python.git scratch/sa-ccr-python
-python scripts/capture_reference.py scratch/sa-ccr-python scratch/reference.json
+python -m research.capture_reference scratch/sa-ccr-python scratch/reference.json
 python scripts/compare_engines.py --reference scratch/reference.json --audit scratch/fresh.xlsx --figures docs/figures
 ~~~
 
@@ -151,7 +151,7 @@ USD hand calculations use seven decimal places where indicated by the checks. Th
 
 ### Numerical instrument reference
 
-The [standalone reconstruction](../scripts/reference_instruments.py) reads CSV inputs without importing the engine. It integrates the exponential duration kernel by quadrature, samples annual principal at year midpoints and uses central differences of QuantLib Black prices with relative bumps of 0.002% and 0.001%. The asset digital combines a vanilla sensitivity with a cash collar. Input hashes bind the capture to the exported fixture.
+The [standalone reconstruction](../research/reference_instruments.py) reads CSV inputs without importing the engine. It integrates the exponential duration kernel by quadrature, samples annual principal at year midpoints and uses central differences of QuantLib Black prices with relative bumps of 0.002% and 0.001%. The asset digital combines a vanilla sensitivity with a cash collar. Input hashes bind the capture to the exported fixture.
 
 All 61 applicable stages across 15 contracts agree within USD 0.01 or 1e-8 for delta. The largest absolute EAD difference is below USD 0.00004. The same tolerances apply to bump drift. These checks cover standalone USD trades with zero marks, no margin, at least one year remaining, annual schedule boundaries and an inactive collar ceiling. They test supervisory calculations, including the supplied Asian average. They cannot validate fair prices of exotic options or general portfolio aggregation.
 

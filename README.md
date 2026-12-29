@@ -34,7 +34,7 @@ Raising a flat curve from 3% to 4% increases exposure at default (EAD) from **EU
 | 3% | −453,037 | 435,931 | 213,002 | 908,507 | 0 |
 | 4% | 3,604,895 | 3,304,895 | 548,309 | 5,394,486 | +4,485,979 |
 
-Amounts are EUR, rounded after aggregation. [QuantLib](scripts/price_swaps.py) values the same trades on each curve. A discounted cash-flow check reconciles all 72 marks. Four legal sets keep their original collateral. At 2%, the negative portfolio mark hides positive exposure in individual sets.
+Amounts are EUR, rounded after aggregation. [QuantLib](research/price_swaps.py) values the same trades on each curve. A discounted cash-flow check reconciles all 72 marks. Four legal sets keep their original collateral. At 2%, the negative portfolio mark hides positive exposure in individual sets.
 
 ## Does the public sample hold up out of time?
 

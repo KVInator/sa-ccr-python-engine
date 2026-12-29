@@ -2,9 +2,9 @@
 
 import numpy as np
 import pandas as pd
-from market_sample import summarise
 from scipy.stats import ks_2samp, wasserstein_distance
 
+from research.market_sample import summarise
 from saccr.market import simulate
 
 SEED = 20261211

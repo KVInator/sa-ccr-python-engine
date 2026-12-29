@@ -2,7 +2,7 @@
 
 **Decision as of 16 December 2026.** Retain the v1.2 conditional sampler for controlled research comparisons. Defer adoption of the platform model. Both produce material size errors on held-out observations. Neither has demonstrated that it can reconstruct a dealer portfolio from transaction reports.
 
-[Executed analysis](../notebooks/sa_ccr_analysis.ipynb) · [Captured evidence](../saccr/flow_validation.json) · [Development code](../scripts/fit_flows.py) · [Exposure replay](../saccr/flow_study.py)
+[Executed analysis](../notebooks/sa_ccr_analysis.ipynb) · [Captured evidence](../saccr/flow_validation.json) · [Development code](../research/fit_flows.py) · [Exposure replay](../saccr/flow_study.py)
 
 ## Findings and disposition
 
@@ -18,7 +18,7 @@ Severity reflects impact on the stated research use. It is a judgement for this 
 
 ## Data and controls
 
-The [DTCC public reports](https://pddata.dtcc.com/) cover every weekday from 15 June through 15 December 2026. Each day contributes three archives. The audit records file names, SHA-256 digests, row counts and first applicable exclusions. The [loader](../scripts/flow_history.py) checks all 90 overlapping archive hashes against v1.2. The [archive URL pattern](../scripts/market_sample.py) and [classification rules](market-study.md#public-sample) are shared across versions.
+The [DTCC public reports](https://pddata.dtcc.com/) cover every weekday from 15 June through 15 December 2026. Each day contributes three archives. The audit records file names, SHA-256 digests, row counts and first applicable exclusions. The [loader](../research/flow_history.py) checks all 90 overlapping archive hashes against v1.2. The [archive URL pattern](../research/market_sample.py) and [classification rules](market-study.md#public-sample) are shared across versions.
 
 | Feed | Messages | Retained | Family detail |
 |---|---:|---:|---|
@@ -88,7 +88,7 @@ python scripts/flow_study.py --audit scratch/validation.xlsx
 python scripts/validate_flow_study.py -v
 python -m pip install -e ".[research,notebook]"
 python scripts/validate_flow_study.py -v
-python scripts/fit_flows.py --folder scratch/raw --output scratch/flow_validation.json
+python -m research.fit_flows --folder scratch/raw --output scratch/flow_validation.json
 cmp scratch/flow_validation.json saccr/flow_validation.json
 python scripts/flow_study.py --figures scratch/figures
 ~~~

@@ -115,7 +115,8 @@ class DiagnosticChecks(unittest.TestCase):
 
     def test_translation_distance(self):
         import numpy as np
-        from flow_diagnostics import distance
+
+        from research.flow_diagnostics import distance
 
         x = np.array([1.0, 2.0, 3.0, 4.0])
         d = distance(x, 10 * x, np.array([5.0]))
@@ -126,7 +127,8 @@ class DiagnosticChecks(unittest.TestCase):
 
     def test_weights_ignore_unseen_groups(self):
         import pandas as pd
-        from flow_diagnostics import composition
+
+        from research.flow_diagnostics import composition
 
         train = pd.DataFrame(dict(code=list("AABB"), usd=[1.0, 2.0, 9.0, 10.0]))
         target = pd.DataFrame(dict(code=list("ABBBC"), usd=[1, 2, 3, 4, 5]))
@@ -138,7 +140,8 @@ class DiagnosticChecks(unittest.TestCase):
 
     def test_day_resampling_and_bounds(self):
         import pandas as pd
-        from flow_diagnostics import bootstrap, bounds
+
+        from research.flow_diagnostics import bootstrap, bounds
 
         train = pd.DataFrame(dict(day=[1, 1, 2], usd=[1.0, 1.0, 1.0]))
         self.assertEqual(bootstrap(train, train.assign(usd=2.0), 10), [1.0, 1.0])

@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from flow_diagnostics import (
+
+from research.flow_diagnostics import (
     MODELS,
     SEED,
     bootstrap,
@@ -17,8 +18,7 @@ from flow_diagnostics import (
     shape,
     strata,
 )
-from flow_history import history
-
+from research.flow_history import history
 from saccr.market import LABELS, snapshot
 
 
