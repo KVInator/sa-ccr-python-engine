@@ -1,24 +1,20 @@
 """Compare external SA-CCR calculations, including retained discrepancies."""
 
-import argparse
 from pathlib import Path
 
+from saccr.reporting.options import study_options, study_parser
 from saccr.validation.benchmark import BenchmarkStudy
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = study_parser(__doc__)
     parser.add_argument(
         "--reference", type=Path, help="fresh capture instead of the bundled snapshot"
     )
-    parser.add_argument("--audit", type=Path)
-    parser.add_argument("--figures", type=Path)
     parser.add_argument(
         "--strict", action="store_true", help="exit 1 on any external difference beyond tolerance"
     )
-    args = parser.parse_args()
-    if args.audit and args.audit.suffix.lower() != ".xlsx":
-        parser.error("--audit requires an .xlsx file")
+    args = study_options(parser)
     study = BenchmarkStudy(args.reference)
     print("sa-ccr/sa-ccr-python", study.revision)
     for label, rows in (
@@ -37,7 +33,6 @@ def main() -> int:
     if args.figures:
         from saccr.reporting.charts import difference_chart, stress_grid
 
-        args.figures.mkdir(exist_ok=True, parents=True)
         difference_chart(study.bridges).save(args.figures / "benchmark-gaps.png", scale_factor=1.5)
         stress_grid(study.family("Sweep")).save(
             args.figures / "benchmark-stresses.png", scale_factor=1.5

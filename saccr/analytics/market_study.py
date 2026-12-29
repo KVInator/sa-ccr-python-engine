@@ -4,13 +4,13 @@ from pathlib import Path
 from typing import BinaryIO
 
 from saccr.analytics.instruments import InstrumentStudy, instrument_checks
-from saccr.analytics.market import FlowStudy
+from saccr.analytics.market import FLOW_SEED, FlowStudy
 from saccr.analytics.marks import MarkStudy, contracts
 from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
 
 
 class MarketStudy:
-    def __init__(self, seed: int = 20261211) -> None:
+    def __init__(self, seed: int = FLOW_SEED) -> None:
         self.flow = FlowStudy(seed)
         self.pricing = MarkStudy()
         self.checks = instrument_checks(InstrumentStudy())

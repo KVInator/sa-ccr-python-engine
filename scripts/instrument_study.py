@@ -1,18 +1,16 @@
 """Report the instrument comparison and optionally regenerate the published figures."""
 
-import argparse
 from pathlib import Path
 
 from saccr.analytics.instruments import InstrumentStudy, instrument_checks
+from saccr.reporting.options import study_options, study_parser
 from saccr.reporting.report import schedule_rows
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--figures", type=Path)
-    parser.add_argument("--audit", type=Path)
+    parser = study_parser(__doc__)
     parser.add_argument("--reference", type=Path, help="Fresh independent instrument capture")
-    args = parser.parse_args()
+    args = study_options(parser)
     study = InstrumentStudy()
     checks = instrument_checks(study, args.reference)
     print(f"Numerical reference checks {sum(c['match'] for c in checks)}/{len(checks)}")
@@ -22,13 +20,10 @@ def main() -> None:
     for row in study.rows():
         print(f"{row['case']:30}{row['addon']:16,.2f}{row['ead']:16,.2f}")
     if args.audit:
-        if args.audit.suffix.lower() != ".xlsx":
-            parser.error("--audit requires an .xlsx file")
         study.exposures.write_audit(args.audit, study.exposures.base)
     if args.figures:
         from saccr.reporting.charts import schedule_chart, swaption_chart
 
-        args.figures.mkdir(exist_ok=True, parents=True)
         schedule_chart(list(schedule_rows(study.portfolio))).save(
             args.figures / "notionals.png", scale_factor=1.5
         )

@@ -7,6 +7,7 @@ from importlib.resources import files
 from math import ceil
 from random import Random
 
+FLOW_SEED = 20261211
 PROBS = (0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99)
 BANDS = ("0–3m", "3m–1y", "1–5y", "5–10y", "10–100y")
 
@@ -68,7 +69,7 @@ def empirical(sample):
 
 
 class FlowStudy:
-    def __init__(self, seed=20261211, size=4096):
+    def __init__(self, seed: int = FLOW_SEED, size: int = 4096) -> None:
         self.data = snapshot("market.json")
         self.seed = seed
         self.size = size

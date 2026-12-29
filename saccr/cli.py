@@ -1,7 +1,9 @@
 """Command-line interface for portfolio inputs and exposure reports."""
 
 import argparse
+import logging
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from saccr.analytics.agreement_study import AgreementCase, AgreementRun, agreement_source
@@ -25,6 +27,7 @@ from saccr.reporting.io import (
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="saccr", description=__doc__)
+    parser.add_argument("--verbose", action="store_true", help="Log run settings to stderr")
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="generate a market-calibrated synthetic portfolio")
     demo.add_argument("--output-dir", type=Path, required=True)
@@ -55,6 +58,13 @@ def main(argv: list[str] | None = None) -> int:
         "--received-vm-percent", type=float, default=defaults.received_vm_percent
     )
     args = parser.parse_args(argv)
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        try:
+            release = version("sa-ccr-python-engine")
+        except PackageNotFoundError:
+            release = "source"
+        logging.getLogger(__name__).info("saccr %s | %s", release, vars(args))
     try:
         if args.command == "instruments":
             portfolio = instrument_portfolio()
