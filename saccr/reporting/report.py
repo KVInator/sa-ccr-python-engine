@@ -17,8 +17,9 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from saccr.core.domain import Portfolio, Trade
-from saccr.core.engine import Exposure, HedgeKey, NettingSetExposure, TradeExposure
+from saccr.core.engine import Exposure, NettingSetExposure
 from saccr.core.rules import ALPHA, MULTIPLIER_FLOOR
+from saccr.core.trades import HedgeKey, TradeExposure
 
 CellValue = str | bool | float | int | None
 Record = dict[str, CellValue]

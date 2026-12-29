@@ -17,7 +17,7 @@ from saccr.core.domain import (
     Trade,
     require,
 )
-from saccr.core.engine import asset_digital_legs
+from saccr.core.trades import asset_digital_legs
 from saccr.reporting.io import LoadedPortfolio, parse_portfolio, portfolio_files
 from saccr.reporting.report import Record
 

@@ -12,7 +12,7 @@ from saccr import InputError, SaccrEngine
 from saccr.analytics.instruments import InstrumentStudy, instrument_checks
 from saccr.collateral.agreements import AgreementBook, AgreementEngine, Membership
 from saccr.core.domain import ExerciseDate, Margin, NotionalPeriod, Portfolio
-from saccr.core.engine import asset_digital_legs
+from saccr.core.trades import asset_digital_legs
 from saccr.reporting.io import parse_portfolio, portfolio_files
 
 

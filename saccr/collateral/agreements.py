@@ -6,8 +6,9 @@ from math import fsum, isclose, isfinite
 
 from saccr.collateral.inventory import CollateralInventory, CollateralValue
 from saccr.core import rules
+from saccr.core.aggregation import AddonRisk, addon_risk
 from saccr.core.domain import CollateralPosition, InputError, NettingTerms, Portfolio, require
-from saccr.core.engine import AddonRisk, Exposure, LegalSet, SaccrEngine, _unique_by_id
+from saccr.core.engine import Exposure, LegalSet, SaccrEngine, _unique_by_id
 
 
 @dataclass(frozen=True)
@@ -138,7 +139,7 @@ class AgreementEngine(SaccrEngine):
         groups = tuple(
             AddonGroup(
                 f"{d} bd" if d else "Unmargined",
-                self._addon_risk(partitions[d], d),
+                addon_risk(partitions[d], d),
                 marks[d],
             )
             for d in sorted(partitions, key=lambda x: x or 0)
@@ -190,7 +191,7 @@ class AgreementEngine(SaccrEngine):
                 allocation = c * (max(-v, 0.0) / negative)
             else:
                 allocation = None
-            risk = self._addon_risk(row.components, None)
+            risk = addon_risk(row.components, None)
             multiplier = 1.0 if allocation is None else rules.multiplier(v - allocation, risk.addon)
             groups.append(AddonGroup(row.terms.netting_set_id, risk, v, multiplier, allocation))
         if -c <= negative:
