@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.3.0** · **Next review: v1.4 valuation and attribution**
+**Current version: v1.3.1** · **Next review: v1.4 valuation and attribution**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -9,6 +9,7 @@
 | v1.1 | Advanced instrument coverage | Complete |
 | v1.2 | Empirical calibration and QuantLib integration | Complete |
 | v1.3 | Empirical model validation and remediation | Complete with open validation findings |
+| v1.3.1 | Package layout, dashboard modules, versioned file contracts and reproducible checks | Complete |
 | v1.4 | Multi-asset valuation and EAD attribution | Proposed |
 | v1.5 | Monte Carlo exposure benchmarking | Proposed |
 | v2.0 | Final validation and publication | Proposed |
