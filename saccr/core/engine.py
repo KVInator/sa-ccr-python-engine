@@ -6,9 +6,9 @@ from dataclasses import dataclass, replace
 from math import fsum, hypot, isfinite, sqrt
 from typing import TypeVar
 
-from . import rules
-from .collateral import CollateralInventory, CollateralValue
-from .domain import (
+from saccr.collateral.inventory import CollateralInventory, CollateralValue
+from saccr.core import rules
+from saccr.core.domain import (
     Asset,
     InputError,
     Margin,

@@ -1,6 +1,6 @@
 """Standardised approach for counterparty credit risk exposures."""
 
-from .domain import InputError, Portfolio
-from .engine import SaccrEngine
+from saccr.core.domain import InputError, Portfolio
+from saccr.core.engine import SaccrEngine
 
 __all__ = ["InputError", "Portfolio", "SaccrEngine"]

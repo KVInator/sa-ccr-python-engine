@@ -2,10 +2,10 @@
 
 from openpyxl import Workbook
 
-from .instruments import InstrumentStudy, instrument_checks
-from .market import FlowStudy
-from .marks import MarkStudy, contracts
-from .report import _sheet, write_atomic
+from saccr.analytics.instruments import InstrumentStudy, instrument_checks
+from saccr.analytics.market import FlowStudy
+from saccr.analytics.marks import MarkStudy, contracts
+from saccr.reporting.report import _sheet, write_atomic
 
 
 class MarketStudy:

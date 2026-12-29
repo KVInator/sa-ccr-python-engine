@@ -5,7 +5,7 @@ import pandas as pd
 from scipy.stats import ks_2samp, wasserstein_distance
 
 from research.market_sample import summarise
-from saccr.market import simulate
+from saccr.analytics.market import simulate
 
 SEED = 20261211
 MODELS = ("Conditional", "Empirical", "Recent", "Platform", "Lognormal")

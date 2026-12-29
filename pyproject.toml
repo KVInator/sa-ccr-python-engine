@@ -27,11 +27,12 @@ dev = ["ruff>=0.12,<1", "build>=1.2,<2"]
 [project.scripts]
 saccr = "saccr.cli:main"
 
-[tool.setuptools]
-packages = ["saccr"]
+[tool.setuptools.packages.find]
+include = ["saccr", "saccr.*"]
+namespaces = false
 
 [tool.setuptools.package-data]
-saccr = ["*.json"]
+saccr = ["data/*.json"]
 
 [tool.ruff]
 target-version = "py310"

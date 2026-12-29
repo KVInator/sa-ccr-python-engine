@@ -22,7 +22,7 @@ LABELS = {
 
 
 def snapshot(name):
-    return json.loads(files("saccr").joinpath(name).read_text(encoding="utf8"))
+    return json.loads(files("saccr").joinpath("data", name).read_text(encoding="utf8"))
 
 
 def interpolate(knots, u, log_scale=False):

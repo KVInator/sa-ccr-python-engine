@@ -8,11 +8,11 @@ from math import exp, sqrt
 from openpyxl import load_workbook
 
 from saccr import InputError, SaccrEngine
-from saccr.agreement_study import AgreementCase as Case
-from saccr.agreement_study import AgreementRun, agreement_source
-from saccr.agreements import AgreementEngine, Membership
-from saccr.domain import NettingTerms
-from saccr.io import agreement_files, parse_agreements, parse_portfolio
+from saccr.analytics.agreement_study import AgreementCase as Case
+from saccr.analytics.agreement_study import AgreementRun, agreement_source
+from saccr.collateral.agreements import AgreementEngine, Membership
+from saccr.core.domain import NettingTerms
+from saccr.reporting.io import agreement_files, parse_agreements, parse_portfolio
 
 # One-year supervisory duration times 0.5% per million of swap notional.
 UNIT = 1e6 * (1 - exp(-0.05)) / 0.05 * 0.005

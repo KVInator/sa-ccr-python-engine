@@ -4,10 +4,10 @@ from dataclasses import replace
 from datetime import date
 from enum import Enum
 
-from .domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
-from .io import LoadedPortfolio, parse_portfolio, portfolio_files
-from .report import Record
-from .scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.analytics.scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.core.domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
+from saccr.reporting.io import LoadedPortfolio, parse_portfolio, portfolio_files
+from saccr.reporting.report import Record
 
 
 class CollateralCase(str, Enum):

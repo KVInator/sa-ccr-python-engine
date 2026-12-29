@@ -4,8 +4,8 @@ import unittest
 from math import fsum
 from statistics import mean
 
-from saccr.flow_study import FlowValidation
-from saccr.market import FlowStudy
+from saccr.analytics.market import FlowStudy
+from saccr.validation.flow_study import FlowValidation
 
 
 class ValidationChecks(unittest.TestCase):

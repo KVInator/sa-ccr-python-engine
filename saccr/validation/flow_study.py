@@ -7,10 +7,10 @@ from typing import BinaryIO
 
 from openpyxl import Workbook
 
-from .domain import FxSnapshot, NettingTerms, Portfolio, Trade, require
-from .engine import SaccrEngine
-from .market import snapshot
-from .report import _sheet, write_atomic
+from saccr.analytics.market import snapshot
+from saccr.core.domain import FxSnapshot, NettingTerms, Portfolio, Trade, require
+from saccr.core.engine import SaccrEngine
+from saccr.reporting.report import _sheet, write_atomic
 
 
 def size_book(amounts: list[float]) -> Portfolio:

@@ -8,7 +8,7 @@ from importlib.resources import files
 from math import fsum, sqrt
 from random import Random
 
-from .domain import (
+from saccr.core.domain import (
     FxSnapshot,
     Margin,
     NettingTerms,
@@ -18,7 +18,7 @@ from .domain import (
     Trade,
     require,
 )
-from .io import LoadedPortfolio, parse_portfolio, portfolio_files
+from saccr.reporting.io import LoadedPortfolio, parse_portfolio, portfolio_files
 
 CALIBRATION = "dtcc_ecb_2026-12-04.json"
 DEMO_SEED = 20261204
@@ -110,7 +110,7 @@ class DemoGenerator:
     """Sample tenor bands and conditional size ranges without retaining trade-level observations."""
 
     def __init__(self, seed: int) -> None:
-        raw = files("saccr").joinpath(CALIBRATION).read_text(encoding="utf-8")
+        raw = files("saccr").joinpath("data", CALIBRATION).read_text(encoding="utf-8")
         calibration = json.loads(raw)
         self.random = Random(seed)
         self.fx = FxSnapshot(

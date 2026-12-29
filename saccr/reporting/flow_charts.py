@@ -2,8 +2,8 @@
 
 import altair as alt
 
-from .charts import BLUE, INK, OCHRE, TEAL, _style
-from .flow_study import FlowValidation
+from saccr.reporting.charts import BLUE, INK, OCHRE, TEAL, _style
+from saccr.validation.flow_study import FlowValidation
 
 
 def decision_chart(study: FlowValidation):

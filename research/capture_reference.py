@@ -97,7 +97,7 @@ def external_run(case: dict) -> dict:
 
 
 def capture(repo: Path) -> dict:
-    from saccr.benchmark_cases import benchmark_cases
+    from saccr.validation.benchmark_cases import benchmark_cases
 
     inputs = {}
     for case in benchmark_cases():

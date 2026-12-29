@@ -7,7 +7,8 @@ from importlib.resources import files
 from math import fsum
 from pathlib import Path
 
-from .domain import (
+from saccr.analytics.scenarios import ExposureStudy
+from saccr.core.domain import (
     ExerciseDate,
     FxSnapshot,
     NettingTerms,
@@ -16,10 +17,9 @@ from .domain import (
     Trade,
     require,
 )
-from .engine import asset_digital_legs
-from .io import LoadedPortfolio, parse_portfolio, portfolio_files
-from .report import Record
-from .scenarios import ExposureStudy
+from saccr.core.engine import asset_digital_legs
+from saccr.reporting.io import LoadedPortfolio, parse_portfolio, portfolio_files
+from saccr.reporting.report import Record
 
 
 def instrument_portfolio() -> Portfolio:
@@ -193,7 +193,7 @@ class InstrumentStudy:
 
 def instrument_checks(study: InstrumentStudy, reference: Path | None = None) -> list[Record]:
     """Compare two independent price bumps with the production stages."""
-    path = reference or files("saccr").joinpath("instrument_reference.json")
+    path = reference or files("saccr").joinpath("data", "instrument_reference.json")
     snapshot = json.loads(path.read_text(encoding="utf-8"))
     require(
         snapshot["inputs"] == study.exposures.source.source_hashes, "stale instrument reference"

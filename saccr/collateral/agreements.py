@@ -4,10 +4,10 @@ from collections import defaultdict
 from dataclasses import dataclass
 from math import fsum, isclose, isfinite
 
-from . import rules
-from .collateral import CollateralInventory, CollateralValue
-from .domain import CollateralPosition, InputError, NettingTerms, Portfolio, require
-from .engine import AddonRisk, Exposure, LegalSet, SaccrEngine, _unique_by_id
+from saccr.collateral.inventory import CollateralInventory, CollateralValue
+from saccr.core import rules
+from saccr.core.domain import CollateralPosition, InputError, NettingTerms, Portfolio, require
+from saccr.core.engine import AddonRisk, Exposure, LegalSet, SaccrEngine, _unique_by_id
 
 
 @dataclass(frozen=True)

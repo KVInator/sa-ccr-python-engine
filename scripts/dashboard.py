@@ -6,9 +6,13 @@ import pandas as pd
 import streamlit as st
 
 from saccr import InputError
-from saccr.agreement_study import AgreementCase, AgreementRun, AgreementStudy
-from saccr.benchmark import BenchmarkStudy
-from saccr.charts import (
+from saccr.analytics.agreement_study import AgreementCase, AgreementRun, AgreementStudy
+from saccr.analytics.collateral_study import CollateralCase, CollateralStudy, collateral_source
+from saccr.analytics.demo import DEMO_SEED, demo_source
+from saccr.analytics.instruments import InstrumentStudy
+from saccr.analytics.market_study import MarketStudy
+from saccr.analytics.scenarios import ExposureStudy, MarginShocks, Scenario, ScenarioRun
+from saccr.reporting.charts import (
     agreement_chart,
     bridge_chart,
     collateral_bridge_chart,
@@ -23,28 +27,22 @@ from saccr.charts import (
     stress_grid,
     swaption_chart,
 )
-from saccr.collateral_study import CollateralCase, CollateralStudy, collateral_source
-from saccr.demo import DEMO_SEED, demo_source
-from saccr.flow_charts import decision_chart, distribution_chart, drift_chart, model_chart
-from saccr.flow_study import FlowValidation
-from saccr.instruments import InstrumentStudy
-from saccr.io import (
+from saccr.reporting.flow_charts import decision_chart, distribution_chart, drift_chart, model_chart
+from saccr.reporting.io import (
     OPTIONAL_FILES,
     REQUIRED_FILES,
     LoadedPortfolio,
     parse_agreements,
     parse_portfolio,
 )
-from saccr.market_study import MarketStudy
-from saccr.report import (
+from saccr.reporting.report import (
     collateral_rows,
     hedging_set_rows,
     schedule_rows,
     summary_rows,
     trade_component_rows,
 )
-from saccr.scenarios import ExposureStudy, MarginShocks, Scenario, ScenarioRun
-from saccr.views import (
+from saccr.reporting.views import (
     asset_addon_rows,
     collateral_bridge,
     collateral_comparison_columns,
@@ -53,6 +51,8 @@ from saccr.views import (
     ranked_counterparties,
     scenario_rows,
 )
+from saccr.validation.benchmark import BenchmarkStudy
+from saccr.validation.flow_study import FlowValidation
 
 
 def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:

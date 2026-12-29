@@ -8,12 +8,12 @@ from unittest import TestCase, main
 
 from openpyxl import load_workbook
 
-from saccr.collateral_study import CollateralCase, CollateralStudy, collateral_source
-from saccr.demo import demo_source
-from saccr.domain import CollateralPosition, InputError, Margin
-from saccr.engine import SaccrEngine
-from saccr.io import parse_portfolio, portfolio_files
-from saccr.scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.analytics.collateral_study import CollateralCase, CollateralStudy, collateral_source
+from saccr.analytics.demo import demo_source
+from saccr.analytics.scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.core.domain import CollateralPosition, InputError, Margin
+from saccr.core.engine import SaccrEngine
+from saccr.reporting.io import parse_portfolio, portfolio_files
 
 
 class CollateralChecks(TestCase):

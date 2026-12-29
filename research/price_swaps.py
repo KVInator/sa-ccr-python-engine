@@ -7,7 +7,7 @@ from pathlib import Path
 
 import QuantLib as ql
 
-from saccr.marks import AS_OF, CURVES, contracts, fingerprint
+from saccr.analytics.marks import AS_OF, CURVES, contracts, fingerprint
 
 
 def price(row, curve, rate):

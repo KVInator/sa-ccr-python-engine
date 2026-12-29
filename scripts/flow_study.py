@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from saccr.flow_study import FlowValidation
+from saccr.validation.flow_study import FlowValidation
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
             parser.error("--audit requires an .xlsx file")
         study.write_audit(args.audit)
     if args.figures:
-        from saccr.flow_charts import decision_chart, drift_chart
+        from saccr.reporting.flow_charts import decision_chart, drift_chart
 
         args.figures.mkdir(parents=True, exist_ok=True)
         for name, chart in (("retest", decision_chart(study)), ("drift", drift_chart(study))):

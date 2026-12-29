@@ -4,12 +4,23 @@ import argparse
 import sys
 from pathlib import Path
 
-from .agreement_study import AgreementCase, AgreementRun, agreement_source
-from .demo import DEMO_COUNTERPARTIES, DEMO_SEED, DEMO_TRADES_PER_COUNTERPARTY, generate_demo
-from .domain import InputError
-from .instruments import instrument_portfolio
-from .io import agreement_files, load_agreements, load_portfolio, write_inputs, write_portfolio
-from .scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.analytics.agreement_study import AgreementCase, AgreementRun, agreement_source
+from saccr.analytics.demo import (
+    DEMO_COUNTERPARTIES,
+    DEMO_SEED,
+    DEMO_TRADES_PER_COUNTERPARTY,
+    generate_demo,
+)
+from saccr.analytics.instruments import instrument_portfolio
+from saccr.analytics.scenarios import ExposureStudy, MarginShocks, Scenario
+from saccr.core.domain import InputError
+from saccr.reporting.io import (
+    agreement_files,
+    load_agreements,
+    load_portfolio,
+    write_inputs,
+    write_portfolio,
+)
 
 
 def main(argv: list[str] | None = None) -> int:

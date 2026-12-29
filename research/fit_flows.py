@@ -19,7 +19,7 @@ from research.flow_diagnostics import (
     strata,
 )
 from research.flow_history import history
-from saccr.market import LABELS, snapshot
+from saccr.analytics.market import LABELS, snapshot
 
 
 class Evaluation:

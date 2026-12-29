@@ -11,10 +11,10 @@ from tempfile import TemporaryDirectory
 from openpyxl import load_workbook
 
 from saccr import SaccrEngine
-from saccr.benchmark import BenchmarkStudy
-from saccr.benchmark_cases import cre99_cases
-from saccr.collateral_study import CollateralCase, collateral_source
-from saccr.domain import InputError, PremiumPayment
+from saccr.analytics.collateral_study import CollateralCase, collateral_source
+from saccr.core.domain import InputError, PremiumPayment
+from saccr.validation.benchmark import BenchmarkStudy
+from saccr.validation.benchmark_cases import cre99_cases
 
 
 class RatesBoundaries(unittest.TestCase):
@@ -83,7 +83,9 @@ class ImplementationChecks(unittest.TestCase):
                     self.assertGreater(value, ead)
 
     def test_reject_stale_snapshot(self):
-        data = json.loads(files("saccr").joinpath("reference.json").read_text(encoding="utf-8"))
+        data = json.loads(
+            files("saccr").joinpath("data", "reference.json").read_text(encoding="utf-8")
+        )
         next(iter(data["cases"].values()))["sha256"] = "old"
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "stale.json"

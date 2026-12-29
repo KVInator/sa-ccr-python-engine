@@ -5,8 +5,8 @@ import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from saccr.collateral_study import CollateralStudy
-from saccr.io import write_portfolio
+from saccr.analytics.collateral_study import CollateralStudy
+from saccr.reporting.io import write_portfolio
 
 
 def main() -> None:
@@ -33,7 +33,7 @@ def main() -> None:
         output.rename(destination)
 
     if args.figure:
-        from saccr.charts import collateral_comparison_chart
+        from saccr.reporting.charts import collateral_comparison_chart
 
         args.figure.parent.mkdir(parents=True, exist_ok=True)
         collateral_comparison_chart(rows, "USD").save(str(args.figure), scale_factor=2)

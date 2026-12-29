@@ -3,11 +3,11 @@
 from collections import defaultdict
 from math import fsum
 
-from .domain import Asset
-from .engine import Exposure, NettingSetExposure
-from .report import Record, counterparty_rows
-from .rules import ALPHA
-from .scenarios import ScenarioRun
+from saccr.analytics.scenarios import ScenarioRun
+from saccr.core.domain import Asset
+from saccr.core.engine import Exposure, NettingSetExposure
+from saccr.core.rules import ALPHA
+from saccr.reporting.report import Record, counterparty_rows
 
 
 def ranked_counterparties(run: ScenarioRun) -> list[Record]:

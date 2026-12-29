@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from saccr.market_study import MarketStudy
+from saccr.analytics.market_study import MarketStudy
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
             parser.error("--audit requires an .xlsx file")
         study.write_audit(args.audit)
     if args.figures:
-        from saccr.charts import curve_chart, holdout_chart
+        from saccr.reporting.charts import curve_chart, holdout_chart
 
         args.figures.mkdir(exist_ok=True, parents=True)
         holdout_chart(study.flow.rows).save(args.figures / "holdout.png", scale_factor=1.5)

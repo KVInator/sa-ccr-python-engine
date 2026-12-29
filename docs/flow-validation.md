@@ -2,7 +2,7 @@
 
 **Decision as of 16 December 2026.** Retain the v1.2 conditional sampler for controlled research comparisons. Defer adoption of the platform model. Both produce material size errors on held-out observations. Neither has demonstrated that it can reconstruct a dealer portfolio from transaction reports.
 
-[Executed analysis](../notebooks/sa_ccr_analysis.ipynb) · [Captured evidence](../saccr/flow_validation.json) · [Development code](../research/fit_flows.py) · [Exposure replay](../saccr/flow_study.py)
+[Executed analysis](../notebooks/sa_ccr_analysis.ipynb) · [Captured evidence](../saccr/data/flow_validation.json) · [Development code](../research/fit_flows.py) · [Exposure replay](../saccr/validation/flow_study.py)
 
 ## Findings and disposition
 
@@ -89,7 +89,7 @@ python -m scripts.tests.test_flow_study -v
 python -m pip install -e ".[research,notebook]"
 python -m scripts.tests.test_flow_study -v
 python -m research.fit_flows --folder scratch/raw --output scratch/flow_validation.json
-cmp scratch/flow_validation.json saccr/flow_validation.json
+cmp scratch/flow_validation.json saccr/data/flow_validation.json
 python scripts/flow_study.py --figures scratch/figures
 ~~~
 

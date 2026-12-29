@@ -4,7 +4,7 @@ Two experiments answer different questions. The first measures how closely a gen
 
 ## Public sample
 
-The [archive manifest](../saccr/market.json) records the URL, SHA-256 digest, day and exclusion counts for 180 [DTCC](https://pddata.dtcc.com/) daily cumulative files. Each weekday supplies CFTC rates, FX, credit, commodities and equities, plus SEC credit. The 20 CFTC files shared with the demo have matching hashes. All conversions use the [ECB](https://data.ecb.europa.eu/data/datasets/EXR) 30 October 2026 snapshot in USD per currency unit. Holding conversion rates fixed removes changes in the translation convention.
+The [archive manifest](../saccr/data/market.json) records the URL, SHA-256 digest, day and exclusion counts for 180 [DTCC](https://pddata.dtcc.com/) daily cumulative files. Each weekday supplies CFTC rates, FX, credit, commodities and equities, plus SEC credit. The 20 CFTC files shared with the demo have matching hashes. All conversions use the [ECB](https://data.ecb.europa.eu/data/datasets/EXR) 30 October 2026 snapshot in USD per currency unit. Holding conversion rates fixed removes changes in the translation convention.
 
 | Sample | Fit, 2–27 Nov 2026 | Holdout, 30 Nov–11 Dec 2026 | Holdout median USD | Generated median USD |
 |---|---:|---:|---:|---:|
@@ -43,7 +43,7 @@ For FX the fit median was USD 9.13m. The generated median fell to USD 8.31m whil
 
 ## Matched EUR swaps
 
-The [book](../saccr/marks.py) fixes 24 contracts valued on 11 December 2026, effective 18 December. Each set contains 1, 2, 3, 5, 7 and 10 year swaps. The four two-way agreements hold EUR 0, 50,000, 100,000 and 150,000 of cash VM. Thresholds are EUR 25,000, with zero minimum transfer and a 10-day MPOR.
+The [book](../saccr/analytics/marks.py) fixes 24 contracts valued on 11 December 2026, effective 18 December. Each set contains 1, 2, 3, 5, 7 and 10 year swaps. The four two-way agreements hold EUR 0, 50,000, 100,000 and 150,000 of cash VM. Thresholds are EUR 25,000, with zero minimum transfer and a 10-day MPOR.
 
 [QuantLib](https://www.quantlib.org/) discounts and projects on one continuously compounded flat Actual/365 curve per scenario. Fixed coupons pay annually on Actual/365. A synthetic six-month EUR index resets with zero lag on Actual/360. All dates are unadjusted. The independent check values the floating leg as the difference between start and end discount factors and subtracts the discounted fixed coupons for a payer. Receiver signs reverse. Maximum allowed difference is EUR 0.00001 per valuation.
 
@@ -68,8 +68,8 @@ python -m research.reference_instruments scratch/reference-book scratch/referenc
 python scripts/instrument_study.py --reference scratch/reference.json
 python -m research.price_swaps scratch/swap_marks.json
 python -m research.market_sample --folder scratch/raw --output scratch/market.json
-cmp scratch/market.json saccr/market.json
-cmp scratch/swap_marks.json saccr/swap_marks.json
+cmp scratch/market.json saccr/data/market.json
+cmp scratch/swap_marks.json saccr/data/swap_marks.json
 python scripts/market_study.py --figures scratch/figures
 ~~~
 

@@ -8,7 +8,7 @@ The [external calculator](https://github.com/sa-ccr/sa-ccr-python/tree/d76684070
 
 ### Matched inputs and scope
 
-The [case definitions](../saccr/benchmark_cases.py) create separate single-set portfolios. Both calculations take the same terms, marks, direction, notional, reference entity, maturity and option economics. The [adapter](../research/capture_reference.py) runs the external trade, CSA, add-on, RC, PFE and EAD methods in a separate Python process. It bypasses the upstream example runner. No upstream source is vendored or patched.
+The [case definitions](../saccr/validation/benchmark_cases.py) create separate single-set portfolios. Both calculations take the same terms, marks, direction, notional, reference entity, maturity and option economics. The [adapter](../research/capture_reference.py) runs the external trade, CSA, add-on, RC, PFE and EAD methods in a separate Python process. It bypasses the upstream example runner. No upstream source is vendored or patched.
 
 - **CRE99.** Values in thousands are scaled to USD. EUR hedge labels are retained with a unit translation factor because the stated notionals are already USD equivalents. The effective date of the Basel text is a run label. It carries no market observation. The bought receiver swaption maps to a purchased put. The oil forwards share one crude-oil type. Quantity times a synthetic unit price of one reproduces the stated commodity notionals. The fifth book has USD 50,000 VM and 150,000 independent collateral, giving 200,000 in total.
 - **Stress grid.** Two USD 10m swaps have fixed marks of +120,000 and −40,000. A seven-year payer faces a two-year payer or receiver. Remargin intervals of 1, 5, 11 and 31 business days produce effective MPORs of 10, 14, 20 and 40 days. Signed VM takes −50,000, 0, 80,000, 120,000 or 250,000. No threshold, MTA or independent amount applies. Holding marks constant isolates add-on and collateral mechanics.
@@ -44,7 +44,7 @@ The one-year boundary also exposed an engine defect. Assigning exactly one year 
 
 ### Reproduce the comparison
 
-The ordinary run needs only the base installation. The [frozen results](../saccr/reference.json) store the upstream revision, per-case input digest and external values. Each digest covers sorted input filenames followed by a null byte and the SHA-256 digest of the corresponding canonical file bytes. A mismatch stops comparison. The workbook contains run provenance, matched cases, all stages, published checks, attribution, trade inputs, terms and FX.
+The ordinary run needs only the base installation. The [frozen results](../saccr/data/reference.json) store the upstream revision, per-case input digest and external values. Each digest covers sorted input filenames followed by a null byte and the SHA-256 digest of the corresponding canonical file bytes. A mismatch stops comparison. The workbook contains run provenance, matched cases, all stages, published checks, attribution, trade inputs, terms and FX.
 
 ~~~bash
 python scripts/compare_engines.py --audit scratch/benchmark.xlsx

@@ -4,9 +4,9 @@ import unittest
 from copy import deepcopy
 from dataclasses import replace
 
-from saccr.domain import InputError
-from saccr.market import FlowStudy, simulate
-from saccr.marks import MarkStudy, apply_marks
+from saccr.analytics.market import FlowStudy, simulate
+from saccr.analytics.marks import MarkStudy, apply_marks
+from saccr.core.domain import InputError
 
 
 class MarketChecks(unittest.TestCase):

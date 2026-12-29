@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from saccr.agreement_study import AgreementStudy
+from saccr.analytics.agreement_study import AgreementStudy
 
 
 def main() -> None:
@@ -15,7 +15,7 @@ def main() -> None:
     for row in rows:
         print(f"{row['case']:30}{row['rc']:14,.2f}{row['pfe']:14,.2f}{row['ead']:14,.2f}")
     if args.figure:
-        from saccr.charts import agreement_chart
+        from saccr.reporting.charts import agreement_chart
 
         args.figure.parent.mkdir(exist_ok=True, parents=True)
         agreement_chart(rows).save(args.figure, scale_factor=2)

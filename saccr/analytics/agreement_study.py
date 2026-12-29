@@ -9,11 +9,11 @@ from typing import BinaryIO
 
 from openpyxl import Workbook
 
-from .agreements import AgreementBook, AgreementEngine, Membership
-from .domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
-from .io import AgreementSource, agreement_files, parse_agreements
-from .report import Record, _component, _sheet, lifecycle_sheets, write_atomic
-from .rules import ALPHA
+from saccr.collateral.agreements import AgreementBook, AgreementEngine, Membership
+from saccr.core.domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
+from saccr.core.rules import ALPHA
+from saccr.reporting.io import AgreementSource, agreement_files, parse_agreements
+from saccr.reporting.report import Record, _component, _sheet, lifecycle_sheets, write_atomic
 
 
 class AgreementCase(str, Enum):

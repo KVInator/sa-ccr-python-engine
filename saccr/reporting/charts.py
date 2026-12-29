@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 import altair as alt
 
-from .report import Record
+from saccr.reporting.report import Record
 
 INK = "#172A3A"
 MUTED = "#4D6071"
@@ -209,7 +209,7 @@ def collateral_comparison_chart(rows: Sequence[Record], currency: str) -> alt.La
 
 def agreement_chart(rows: Sequence[Record]) -> alt.LayerChart:
     """The matched presets have no binding caps, so scaled RC and PFE sum to EAD."""
-    from .rules import ALPHA
+    from saccr.core.rules import ALPHA
 
     labels = [r["case"] for r in rows]
     data = alt.Data(

@@ -9,10 +9,10 @@ from typing import BinaryIO
 
 from openpyxl import Workbook
 
-from .benchmark_cases import BenchmarkCase, benchmark_cases
-from .domain import require
-from .engine import NettingSetExposure, SaccrEngine
-from .report import Record, _sheet, write_atomic
+from saccr.core.domain import require
+from saccr.core.engine import NettingSetExposure, SaccrEngine
+from saccr.reporting.report import Record, _sheet, write_atomic
+from saccr.validation.benchmark_cases import BenchmarkCase, benchmark_cases
 
 
 def _values(result: NettingSetExposure) -> dict[str, float]:
@@ -88,7 +88,7 @@ class BenchmarkStudy:
     """Compare pre-cap EAD only. The external module has no cap calculation."""
 
     def __init__(self, reference: Path | None = None):
-        path = reference or files("saccr").joinpath("reference.json")
+        path = reference or files("saccr").joinpath("data", "reference.json")
         snapshot = json.loads(path.read_text(encoding="utf-8"))
         self.revision = snapshot["revision"]
         self.cases = benchmark_cases()

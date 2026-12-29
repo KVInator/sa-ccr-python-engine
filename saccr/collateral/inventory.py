@@ -5,8 +5,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from math import fsum, sqrt
 
-from .domain import SOVEREIGN_RATINGS, CollateralPosition, FxSnapshot, Margin, NettingTerms, require
-from .rules import BUSINESS_DAYS_IN_YEAR
+from saccr.core.domain import (
+    SOVEREIGN_RATINGS,
+    CollateralPosition,
+    FxSnapshot,
+    Margin,
+    NettingTerms,
+    require,
+)
+from saccr.core.rules import BUSINESS_DAYS_IN_YEAR
 
 REFERENCE_DAYS = 10
 FX_HAIRCUT = 0.08

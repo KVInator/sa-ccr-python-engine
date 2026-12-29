@@ -9,11 +9,11 @@ from statistics import NormalDist
 from openpyxl import load_workbook
 
 from saccr import InputError, SaccrEngine
-from saccr.agreements import AgreementBook, AgreementEngine, Membership
-from saccr.domain import ExerciseDate, Margin, NotionalPeriod, Portfolio
-from saccr.engine import asset_digital_legs
-from saccr.instruments import InstrumentStudy, instrument_checks
-from saccr.io import parse_portfolio, portfolio_files
+from saccr.analytics.instruments import InstrumentStudy, instrument_checks
+from saccr.collateral.agreements import AgreementBook, AgreementEngine, Membership
+from saccr.core.domain import ExerciseDate, Margin, NotionalPeriod, Portfolio
+from saccr.core.engine import asset_digital_legs
+from saccr.reporting.io import parse_portfolio, portfolio_files
 
 
 class InstrumentChecks(unittest.TestCase):

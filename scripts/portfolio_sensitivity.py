@@ -3,9 +3,9 @@
 import argparse
 from pathlib import Path
 
-from saccr.io import load_portfolio
-from saccr.scenarios import ExposureStudy, MarginShocks
-from saccr.views import scenario_rows
+from saccr.analytics.scenarios import ExposureStudy, MarginShocks
+from saccr.reporting.io import load_portfolio
+from saccr.reporting.views import scenario_rows
 
 
 def main() -> None:
@@ -32,7 +32,7 @@ def main() -> None:
             f"| {row['final_ead']:,.2f} | {relative} | {row['binding_unmargined_caps']} |"
         )
     if args.figure:
-        from saccr.charts import scenario_chart
+        from saccr.reporting.charts import scenario_chart
 
         args.figure.parent.mkdir(parents=True, exist_ok=True)
         scenario_chart(rows, currency).save(str(args.figure), scale_factor=2)

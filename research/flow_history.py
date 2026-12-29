@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from research.market_sample import extract, obtain, reports
-from saccr.market import snapshot
+from saccr.analytics.market import snapshot
 
 FIRST = date(2026, 6, 15)
 LAST = date(2026, 12, 15)

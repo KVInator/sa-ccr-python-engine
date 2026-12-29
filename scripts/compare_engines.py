@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from saccr.benchmark import BenchmarkStudy
+from saccr.validation.benchmark import BenchmarkStudy
 
 
 def main() -> int:
@@ -35,7 +35,7 @@ def main() -> int:
     if args.audit:
         study.write_audit(args.audit)
     if args.figures:
-        from saccr.charts import difference_chart, stress_grid
+        from saccr.reporting.charts import difference_chart, stress_grid
 
         args.figures.mkdir(exist_ok=True, parents=True)
         difference_chart(study.bridges).save(args.figures / "benchmark-gaps.png", scale_factor=1.5)

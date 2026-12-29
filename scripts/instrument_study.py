@@ -3,8 +3,8 @@
 import argparse
 from pathlib import Path
 
-from saccr.instruments import InstrumentStudy, instrument_checks
-from saccr.report import schedule_rows
+from saccr.analytics.instruments import InstrumentStudy, instrument_checks
+from saccr.reporting.report import schedule_rows
 
 
 def main() -> None:
@@ -26,7 +26,7 @@ def main() -> None:
             parser.error("--audit requires an .xlsx file")
         study.exposures.write_audit(args.audit, study.exposures.base)
     if args.figures:
-        from saccr.charts import schedule_chart, swaption_chart
+        from saccr.reporting.charts import schedule_chart, swaption_chart
 
         args.figures.mkdir(exist_ok=True, parents=True)
         schedule_chart(list(schedule_rows(study.portfolio))).save(

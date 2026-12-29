@@ -6,9 +6,9 @@ from datetime import date
 from hashlib import sha256
 from math import fsum, isfinite
 
-from .domain import FxSnapshot, Margin, NettingTerms, Portfolio, Trade, require
-from .engine import SaccrEngine
-from .market import snapshot
+from saccr.analytics.market import snapshot
+from saccr.core.domain import FxSnapshot, Margin, NettingTerms, Portfolio, Trade, require
+from saccr.core.engine import SaccrEngine
 
 AS_OF = date(2026, 12, 11)
 START = date(2026, 12, 18)

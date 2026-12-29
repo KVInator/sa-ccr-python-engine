@@ -4,8 +4,8 @@ from dataclasses import dataclass, replace
 from datetime import date
 from hashlib import sha256
 
-from .domain import FxSnapshot, Margin, NettingTerms, Portfolio, Trade
-from .io import portfolio_files
+from saccr.core.domain import FxSnapshot, Margin, NettingTerms, Portfolio, Trade
+from saccr.reporting.io import portfolio_files
 
 # CRE99 notionals already express USD equivalents. Retain the hedge currency.
 FX = FxSnapshot(date(2023, 1, 1), "USD", {"USD": 1.0, "EUR": 1.0})

@@ -66,7 +66,7 @@ These synthetic payer swaptions share USD 8m principal, a 4% underlying rate, a 
 
 All three principal profiles have an arithmetic mean of USD 8m. Weighting by interval length gives **USD 7.2m, 8m and 8.8m**. Relative to level principal, the amortising and accreting profiles change EAD by −10% and +10% for both swaps and single-name CDS.
 
-The [15-trade study](saccr/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. A [separate numerical calculation](docs/validation.md#numerical-instrument-reference) agrees on **61 of 61 stages** across the 15 fixtures. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
+The [15-trade study](saccr/analytics/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. A [separate numerical calculation](docs/validation.md#numerical-instrument-reference) agrees on **61 of 61 stages** across the 15 fixtures. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
 
 ## Independent comparison
 

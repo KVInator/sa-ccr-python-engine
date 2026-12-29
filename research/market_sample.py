@@ -17,7 +17,7 @@ import pyarrow.compute as pc
 import pyarrow.csv as csv
 
 from research.calibrate_dtcc import TENOR_BOUNDARIES, ecb_snapshot, observation
-from saccr.market import BANDS, PROBS
+from saccr.analytics.market import BANDS, PROBS
 
 FIRST = date(2026, 11, 2)
 LAST = date(2026, 12, 11)
