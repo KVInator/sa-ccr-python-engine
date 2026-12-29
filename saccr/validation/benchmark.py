@@ -7,11 +7,9 @@ from math import exp, isfinite, sqrt
 from pathlib import Path
 from typing import BinaryIO
 
-from openpyxl import Workbook
-
 from saccr.core.domain import require
 from saccr.core.engine import NettingSetExposure, SaccrEngine
-from saccr.reporting.report import Record, _sheet, write_atomic
+from saccr.reporting.report import Record, audit_workbook, write_atomic, write_sheet
 from saccr.validation.benchmark_cases import BenchmarkCase, benchmark_cases
 
 
@@ -151,9 +149,8 @@ class BenchmarkStudy:
         return [r for r in self.summary if r["family"] == name]
 
     def write_audit(self, target: Path | BinaryIO) -> None:
-        book = Workbook(write_only=True)
-        book.properties.creator = "SA-CCR Python Engine"
-        _sheet(
+        book = audit_workbook()
+        write_sheet(
             book,
             "Run",
             [
@@ -174,13 +171,13 @@ class BenchmarkStudy:
             ("Published", self.published),
             ("Attribution", self.bridges),
         ):
-            _sheet(book, name, rows)
-        _sheet(
+            write_sheet(book, name, rows)
+        write_sheet(
             book,
             "Trades",
             (dict(case=c.name, **asdict(t)) for c in self.cases for t in c.portfolio.trades),
         )
-        _sheet(
+        write_sheet(
             book,
             "Terms",
             (
@@ -189,7 +186,7 @@ class BenchmarkStudy:
                 for t in c.portfolio.netting_sets
             ),
         )
-        _sheet(
+        write_sheet(
             book,
             "FX",
             (

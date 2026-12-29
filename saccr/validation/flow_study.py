@@ -5,12 +5,10 @@ from math import fsum
 from pathlib import Path
 from typing import BinaryIO
 
-from openpyxl import Workbook
-
 from saccr.analytics.market import snapshot
 from saccr.core.domain import FxSnapshot, NettingTerms, Portfolio, Trade, require
 from saccr.core.engine import SaccrEngine
-from saccr.reporting.report import _sheet, write_atomic
+from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
 
 
 def size_book(amounts: list[float]) -> Portfolio:
@@ -87,7 +85,7 @@ class FlowValidation:
         return rows
 
     def write_audit(self, target: Path | BinaryIO) -> None:
-        book = Workbook(write_only=True)
+        book = audit_workbook()
         settings = dict(
             seed=self.data["seed"],
             challenger=self.selected,
@@ -97,10 +95,10 @@ class FlowValidation:
             book="100 synthetic 1Y EUR/USD trades, ten sets, zero marks and collateral",
             eur_usd=1.1172,
         )
-        _sheet(book, "Study", (dict(field=k, value=v) for k, v in settings.items()))
+        write_sheet(book, "Study", (dict(field=k, value=v) for k, v in settings.items()))
         for key, rows in self.data.items():
             if isinstance(rows, list) and key != "interval":
-                _sheet(book, key.title(), rows)
-        _sheet(book, "Exposure USD", self.exposures)
-        _sheet(book, "Sets USD", self.sets)
+                write_sheet(book, key.title(), rows)
+        write_sheet(book, "Exposure USD", self.exposures)
+        write_sheet(book, "Sets USD", self.sets)
         write_atomic(target, book.save)

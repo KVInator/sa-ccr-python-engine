@@ -7,13 +7,18 @@ from math import fsum
 from pathlib import Path
 from typing import BinaryIO
 
-from openpyxl import Workbook
-
 from saccr.collateral.agreements import AgreementBook, AgreementEngine, Membership
 from saccr.core.domain import CollateralPosition, FxSnapshot, Margin, NettingTerms, Portfolio, Trade
 from saccr.core.rules import ALPHA
 from saccr.reporting.io import AgreementSource, agreement_files, parse_agreements
-from saccr.reporting.report import Record, _component, _sheet, lifecycle_sheets, write_atomic
+from saccr.reporting.report import (
+    Record,
+    _component,
+    audit_workbook,
+    lifecycle_sheets,
+    write_atomic,
+    write_sheet,
+)
 
 
 class AgreementCase(str, Enum):
@@ -161,8 +166,7 @@ class AgreementRun:
         ]
 
     def write_audit(self, target: Path | BinaryIO) -> None:
-        book = Workbook(write_only=True)
-        book.properties.creator = "SA-CCR Python Engine"
+        book = audit_workbook()
         source = self.source.book
         p = source.portfolio
         metadata = {
@@ -173,12 +177,12 @@ class AgreementRun:
             "allocation": "Pro rata by same-sign mark, equal received surplus. Excess posted forces unit multipliers.",
             **{f"sha256 {k}": v for k, v in self.source.source_hashes.items()},
         }
-        _sheet(book, "Run", ({"field": k, "value": v} for k, v in metadata.items()))
-        _sheet(book, "Exposure", self.units())
-        _sheet(book, "PFE groups", self.groups())
-        _sheet(book, "Coverage", self.coverage())
-        _sheet(book, "Balances", self.balances())
-        _sheet(
+        write_sheet(book, "Run", ({"field": k, "value": v} for k, v in metadata.items()))
+        write_sheet(book, "Exposure", self.units())
+        write_sheet(book, "PFE groups", self.groups())
+        write_sheet(book, "Coverage", self.coverage())
+        write_sheet(book, "Balances", self.balances())
+        write_sheet(
             book,
             "Agreements",
             (
@@ -189,12 +193,12 @@ class AgreementRun:
                 for a in source.agreements
             ),
         )
-        _sheet(book, "Legal sets", (asdict(t) for t in p.netting_sets))
+        write_sheet(book, "Legal sets", (asdict(t) for t in p.netting_sets))
         lifecycle_sheets(book, p)
-        _sheet(book, "Trades", (asdict(t) for t in p.trades))
+        write_sheet(book, "Trades", (asdict(t) for t in p.trades))
         if p.option_periods:
-            _sheet(book, "Option periods", (asdict(t) for t in p.option_periods))
-        _sheet(
+            write_sheet(book, "Option periods", (asdict(t) for t in p.option_periods))
+        write_sheet(
             book,
             "FX",
             (
@@ -203,7 +207,7 @@ class AgreementRun:
             ),
         )
         if source.collateral:
-            _sheet(
+            write_sheet(
                 book,
                 "Collateral",
                 (
@@ -224,7 +228,7 @@ class AgreementRun:
                     for item in c.items
                 ),
             )
-        _sheet(
+        write_sheet(
             book,
             "Components",
             (
@@ -235,7 +239,7 @@ class AgreementRun:
             ),
         )
         if any(r.cap for r in self.results):
-            _sheet(
+            write_sheet(
                 book,
                 "Cap",
                 (

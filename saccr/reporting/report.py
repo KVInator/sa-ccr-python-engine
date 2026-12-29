@@ -157,7 +157,18 @@ def hedging_set_rows(exposure: Exposure) -> Iterable[Record]:
     return ({**_key(row.key), "addon": row.addon} for row in exposure.hedges)
 
 
-def _sheet(book: Workbook, name: str, rows: Iterable[Record]) -> None:
+AUDIT_SCHEMA = "1.0"
+
+
+def audit_workbook() -> Workbook:
+    """Label the export contract without changing any worksheet positions."""
+    book = Workbook(write_only=True)
+    book.properties.creator = "SA-CCR Python Engine"
+    book.properties.subject = f"SA-CCR audit schema {AUDIT_SCHEMA}"
+    return book
+
+
+def write_sheet(book: Workbook, name: str, rows: Iterable[Record]) -> None:
     sheet = book.create_sheet(name)
     sheet.freeze_panes = "A2"
     iterator = iter(rows)
@@ -204,7 +215,7 @@ def schedule_rows(portfolio: Portfolio) -> Iterable[Record]:
 
 def lifecycle_sheets(book: Workbook, portfolio: Portfolio) -> None:
     if portfolio.exercise_dates:
-        _sheet(
+        write_sheet(
             book,
             "Exercise Dates",
             (
@@ -215,7 +226,7 @@ def lifecycle_sheets(book: Workbook, portfolio: Portfolio) -> None:
             ),
         )
     if portfolio.schedules:
-        _sheet(book, "Notional Schedule", schedule_rows(portfolio))
+        write_sheet(book, "Notional Schedule", schedule_rows(portfolio))
 
 
 def _trade_row(trade: Trade) -> Record:
@@ -229,8 +240,7 @@ def _write_workbook(
     source_hashes: Mapping[str, str],
     scenario: Mapping[str, CellValue] | None,
 ) -> None:
-    book = Workbook(write_only=True)
-    book.properties.creator = "SA-CCR Python Engine"
+    book = audit_workbook()
     fx = portfolio.fx
     metadata: dict[str, CellValue] = {
         "framework": "Basel CRE52 (2023-01-01 consolidated text)",
@@ -245,14 +255,14 @@ def _write_workbook(
     if scenario is not None:
         metadata.update(scenario)
     metadata.update({f"sha256 {name}": value for name, value in source_hashes.items()})
-    _sheet(book, "Run", ({"field": key, "value": value} for key, value in metadata.items()))
-    _sheet(book, "Counterparties", counterparty_rows(results))
-    _sheet(book, "Netting Sets", summary_rows(results))
+    write_sheet(book, "Run", ({"field": key, "value": value} for key, value in metadata.items()))
+    write_sheet(book, "Counterparties", counterparty_rows(results))
+    write_sheet(book, "Netting Sets", summary_rows(results))
     if portfolio.collateral:
-        _sheet(book, "Collateral", (row for item in results for row in collateral_rows(item)))
+        write_sheet(book, "Collateral", (row for item in results for row in collateral_rows(item)))
     lifecycle_sheets(book, portfolio)
-    _sheet(book, "Trades", (_trade_row(t) for t in portfolio.trades))
-    _sheet(
+    write_sheet(book, "Trades", (_trade_row(t) for t in portfolio.trades))
+    write_sheet(
         book,
         "Trade Exposures",
         (
@@ -262,7 +272,7 @@ def _write_workbook(
             for row in trade_component_rows(exposure)
         ),
     )
-    _sheet(
+    write_sheet(
         book,
         "Subsets",
         (
@@ -280,7 +290,7 @@ def _write_workbook(
             for row in exposure.subsets
         ),
     )
-    _sheet(
+    write_sheet(
         book,
         "Hedging Sets",
         (
@@ -290,7 +300,7 @@ def _write_workbook(
             for row in hedging_set_rows(exposure)
         ),
     )
-    _sheet(
+    write_sheet(
         book,
         "Asset Classes",
         (
@@ -300,9 +310,9 @@ def _write_workbook(
             for asset, addon in exposure.asset_addons
         ),
     )
-    _sheet(book, "Option Schedule", (asdict(row) for row in portfolio.option_periods))
-    _sheet(book, "Premium Payments", (asdict(row) for row in portfolio.premium_payments))
-    _sheet(
+    write_sheet(book, "Option Schedule", (asdict(row) for row in portfolio.option_periods))
+    write_sheet(book, "Premium Payments", (asdict(row) for row in portfolio.premium_payments))
+    write_sheet(
         book,
         "FX Rates",
         (

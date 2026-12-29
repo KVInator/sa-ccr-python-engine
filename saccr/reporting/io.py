@@ -31,6 +31,7 @@ from saccr.core.domain import (
 )
 
 AGREEMENT_FILES = ("agreements.csv", "memberships.csv", "agreement_collateral.csv")
+INPUT_SCHEMA = "1.0"
 REQUIRED_FILES = ("portfolio.json", "fx_rates.csv", "trades.csv", "netting_sets.csv")
 OPTIONAL_FILES = (
     "exercise_dates.csv",
@@ -124,9 +125,13 @@ def parse_portfolio(files: Mapping[str, bytes]) -> LoadedPortfolio:
         meta = json.loads(files["portfolio.json"])
         require(isinstance(meta, dict), "portfolio.json must contain an object")
         require(
-            meta.keys() <= {"as_of", "reporting_currency", "rate_shifts"}
+            meta.get("schema_version", INPUT_SCHEMA) == INPUT_SCHEMA,
+            "Unsupported portfolio schema_version",
+        )
+        require(
+            meta.keys() <= {"as_of", "reporting_currency", "rate_shifts", "schema_version"}
             and {"as_of", "reporting_currency"} <= meta.keys(),
-            "portfolio.json requires as_of and reporting_currency, with optional rate_shifts",
+            "portfolio.json requires as_of and reporting_currency, with optional rate_shifts and schema_version",
         )
         require(
             isinstance(meta["as_of"], str) and isinstance(meta["reporting_currency"], str),
