@@ -4,17 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sa-ccr-python-engine"
-version = "1.4.1"
+version = "1.5.0"
 description = "Trade-to-netting-set Basel SA-CCR exposure calculations and audit reports"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["openpyxl>=3.1,<4"]
 
 [project.optional-dependencies]
+simulation = ["numpy>=1.26,<3"]
 research = ["pandas>=2.2,<3", "numpy>=1.26,<3", "QuantLib>=1.38,<2", "scipy>=1.13,<2", "pyarrow>=16,<27"]
 benchmark = ["pandas>=2.2,<3", "scipy>=1.13,<2"]
-app = ["pandas>=2,<3", "streamlit>=1.52,<2", "altair>=5.5,<6"]
+app = ["numpy>=1.26,<3", "pandas>=2,<3", "streamlit>=1.52,<2", "altair>=5.5,<6"]
 notebook = [
+    "numpy>=1.26,<3",
     "altair>=5.5,<6",
     "ipykernel>=6.29,<8",
     "jupyterlab>=4.3,<5",
