@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.3.1** · **Next review: v1.4 valuation and attribution**
+**Current version: v1.4.0** · **Next review: v1.5 simulation**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -10,7 +10,7 @@
 | v1.2 | Empirical calibration and QuantLib integration | Complete |
 | v1.3 | Empirical model validation and remediation | Complete with open validation findings |
 | v1.3.1 | Package layout, dashboard modules, versioned file contracts and reproducible checks | Complete |
-| v1.4 | Multi-asset valuation and EAD attribution | Proposed |
+| v1.4 | Multi-asset valuation and EAD attribution | Complete on matched synthetic book |
 | v1.5 | Monte Carlo exposure benchmarking | Proposed |
 | v2.0 | Final validation and publication | Proposed |
 
@@ -20,13 +20,13 @@
 
 The [validation report](flow-validation.md) traces the shift to changes in reported platform mix and within-group amounts. The selected alternative lost its advantage on the two fresh days. Keep the conditional baseline and collect more non-overlapping retests before changing the generator.
 
-**Review point.** Prioritise v1.4 attribution so changes in marks and collateral can be isolated from size assumptions. Reassess simulation scope after that comparison.
+**Review point.** See the [two-date attribution results](valuation.md) for the matched experiment.
 
 ## v1.4 · Multi-asset valuation and EAD attribution
 
 **Question.** What explains the change in portfolio EAD between two valuation dates?
 
-| Asset class | Proposed valuation coverage |
+| Asset class | Matched valuation coverage |
 |---|---|
 | Rates | IRS, FRA, OIS, caps, floors and swaptions |
 | FX | Forwards and vanilla options |

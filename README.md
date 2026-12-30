@@ -4,6 +4,25 @@ A Python implementation of the Basel standardised approach for counterparty cred
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## What drove the change in exposure?
+
+On a synthetic two-date book covering five asset classes, EAD rose from **USD 6.55m to USD 10.16m** with collateral frozen. Replaying daily variation margin brought closing EAD down to **USD 4.58m**. The margin response reversed the direction of the change.
+
+![USD exposure bridge from opening contracts through market moves and daily margin calls](docs/figures/attribution.png)
+
+| Step | Change in USD | EAD in USD |
+|---|---:|---:|
+| Opening, 7 December 2026 | | 6,546,898.83 |
+| Retire short FX forward and roll survivors | −37,117.73 | 6,509,781.10 |
+| Add oil call | +2,173,775.02 | 8,683,556.12 |
+| Reassign FX forward within counterparty A | +506.37 | 8,684,062.49 |
+| Seven market moves | +1,477,746.75 | 10,161,809.24 |
+| Replay cash calls through 11 December | −5,584,858.17 | 4,576,951.08 |
+
+The oil shock reduces EAD by USD 2.43m after the equity rally, against USD 2.13m in isolation. Exact Shapley attribution averages the incremental oil effect over every ordering and assigns a USD 2.34m reduction. The seven market contributions reconcile to the same USD 1.48m increase across 128 market subsets. The lifecycle and collateral steps retain their stated order.
+
+The experiment uses discounted cash flows, Black and Bachelier options and a quarterly default model. Independent discounted legs and numerical payoff integration reproduce all 28 endpoint marks within half a cent. The market path and legal changes are illustrative. [Valuation assumptions and replay commands](docs/valuation.md) · [Executed study, section 12](notebooks/sa_ccr_analysis.ipynb)
+
 ## Portfolio stress study
 
 On the 4,096-trade demonstration book, adding **10 business days** to the effective margin period of risk (MPOR) raises EAD by **USD 99.38m**, and **halving received variation margin** raises it by **USD 34.01m**.
