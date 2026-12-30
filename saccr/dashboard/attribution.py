@@ -42,3 +42,28 @@ def show_attribution():
         st.subheader(label)
         table([r for r in rows if r["book"] == book], height=300)
     download("Download attribution audit", "attribution.xlsx", study.write_audit)
+
+
+def show_history():
+    from saccr.analytics.history import HistoricalStudy
+    from saccr.reporting.bridge import history_chart
+
+    st.header("Historical exposure replay")
+    st.caption("13 synthetic trades · observed market proxies · USD · daily calls on common dates")
+    study = HistoricalStudy()
+    lookup = {w["summary"]["start"]: w for w in study.windows}
+    key = st.selectbox("Window start", list(lookup), index=1)
+    w = lookup[key]
+    st.altair_chart(history_chart(w), theme=None, width="stretch")
+    st.write(
+        "Frozen cash retains opening balances. Before call uses the previous balance. After call includes same-day settlement. A positive margin effect means the updated balance leaves more exposure than frozen cash."
+    )
+    table([{k: v for k, v in r.items() if k != "sha256"} for r in study.summary])
+    st.subheader("Market attribution at closing maturities")
+    table(w["effects"])
+    st.caption(
+        "Shapley allocates the joint move across seven market proxies. Lifecycle and cash are separate."
+    )
+    table(w["daily"], height=260)
+    table(w["calls"], height=260)
+    download("Download historical audit", "history.xlsx", study.write_audit)

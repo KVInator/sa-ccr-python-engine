@@ -54,3 +54,31 @@ def allocation(study):
         )
         .properties(height=330, width=600)
     )
+
+
+def history_chart(window):
+    frame = pd.DataFrame(window["daily"]).rename(
+        columns={"before": "Before call", "ead": "After call", "frozen": "Frozen cash"}
+    )
+    data = frame.melt(
+        "date", ["Frozen cash", "Before call", "After call"], var_name="Treatment", value_name="EAD"
+    )
+    return (
+        alt.Chart(data)
+        .mark_line(point=True)
+        .encode(
+            x=alt.X("date:T", title=None, axis=alt.Axis(format="%d %b")),
+            y=alt.Y("EAD:Q", title="EAD (USD)", axis=alt.Axis(format="~s")),
+            color=alt.Color(
+                "Treatment:N",
+                scale=alt.Scale(range=["#008577", "#cc7337", "#45629a"]),
+                legend=alt.Legend(orient="top", title=None),
+            ),
+            tooltip=["date:T", "Treatment:N", alt.Tooltip("EAD:Q", format=",.2f")],
+        )
+        .properties(
+            width=680,
+            height=310,
+            title=window["summary"]["start"] + " to " + window["summary"]["end"],
+        )
+    )
