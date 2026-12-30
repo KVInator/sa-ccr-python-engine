@@ -4,7 +4,7 @@ import altair as alt
 import pandas as pd
 
 
-def exposure_chart(study, metric="ee"):
+def exposure_chart(study, metric: str = "ee", *, collateral_only: bool = False) -> alt.Chart:
     title = {
         "ee": "Expected exposure",
         "effective_ee": "Effective expected exposure",
@@ -12,6 +12,8 @@ def exposure_chart(study, metric="ee"):
         "p99": "99th percentile",
     }[metric]
     data = pd.DataFrame(study.profile)
+    if collateral_only:
+        data = data[data["case"].isin(["Daily VM", "10d gap"])]
     return (
         alt.Chart(data)
         .mark_line(strokeWidth=2.6)
@@ -21,8 +23,12 @@ def exposure_chart(study, metric="ee"):
             color=alt.Color(
                 "case:N",
                 scale=alt.Scale(
-                    domain=["Gross", "Netted", "Daily VM", "10d gap"],
-                    range=["#c25130", "#395697", "#00855d", "#a57719"],
+                    domain=["Daily VM", "10d gap"]
+                    if collateral_only
+                    else ["Gross", "Netted", "Daily VM", "10d gap"],
+                    range=["#00855d", "#a57719"]
+                    if collateral_only
+                    else ["#c25130", "#395697", "#00855d", "#a57719"],
                 ),
                 legend=alt.Legend(orient="top", title=None),
             ),
