@@ -47,6 +47,10 @@ def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:
         mode = st.radio(
             "Source", ("Published demo", "Collateral study", "Custom demo", "Upload portfolio")
         )
+        active = st.session_state.get("analysis")
+        if active and active[2] != mode:
+            st.session_state.pop("analysis")
+            st.session_state.pop("audit", None)
         with st.form("portfolio"):
             if mode == "Custom demo":
                 counterparties = st.number_input("Counterparties", 1, 64, 12)
@@ -305,12 +309,13 @@ def show_audit(study: ExposureStudy, run: ScenarioRun) -> None:
         )
 
 
-def show_stresses() -> None:
+def show_stresses(*, stress: bool = False) -> None:
     st.write(
         "Compare margin stresses on a fixed derivatives book and trace EAD to individual netting sets."
     )
     analysis = settings()
     if analysis is None:
+        st.info("Choose inputs and calculate exposure to load this book.")
         return
     study, runs, mode = analysis
     fx = study.source.portfolio.fx
@@ -321,8 +326,12 @@ def show_stresses() -> None:
             "Trade sizes and tenors are informed by public reports. Holdings, marks and margin terms are simulated."
         )
     choices = {run.scenario: run for run in runs}
-    scenario = st.radio(
-        "Explore case", tuple(Scenario), format_func=lambda case: case.label, horizontal=True
+    scenario = (
+        st.radio(
+            "Explore case", tuple(Scenario), format_func=lambda case: case.label, horizontal=True
+        )
+        if stress
+        else Scenario.BASE
     )
     run = choices[scenario]
     ead_change = run.ead - study.base.ead
@@ -334,18 +343,12 @@ def show_stresses() -> None:
     c.metric("Original trades", f"{len(run.portfolio.trades):,}")
     d.metric("Netting sets", f"{len(run.results):,}")
     st.caption(run.assumption)
-    labels = ("Portfolio", "Scenarios", "Netting sets", "Audit")
-    if mode == "Collateral study":
-        labels = (*labels, "Collateral comparison")
-    portfolio, scenarios, netting, audit, *comparison = st.tabs(labels)
-    with portfolio:
-        show_portfolio(run, currency)
-    with scenarios:
+    if stress:
         show_scenarios(runs, currency)
-    with netting:
-        show_netting_sets(run, runs, currency)
-    with audit:
-        show_audit(study, run)
-    if comparison:
-        with comparison[0]:
+        if mode == "Collateral study":
             show_collateral_comparison(study.shocks, scenario, currency)
+    else:
+        show_portfolio(run, currency)
+    with st.expander("Trace a netting set to individual trades"):
+        show_netting_sets(run, runs, currency)
+    show_audit(study, run)

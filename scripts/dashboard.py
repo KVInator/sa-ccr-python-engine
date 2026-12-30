@@ -11,27 +11,41 @@ from saccr.dashboard.market import show_market
 from saccr.dashboard.portfolio import show_stresses
 from saccr.dashboard.simulation import show_simulation
 
-PAGES = {
-    "Portfolio stresses": show_stresses,
-    "Valuation and attribution": show_attribution,
-    "Historical replay": show_history,
-    "Monte Carlo exposure": show_simulation,
-    "Margin agreements": show_agreements,
-    "Instruments": show_instruments,
-    "Market study": show_market,
-    "Empirical validation": show_flows,
-    "Validation": show_benchmarks,
+WORKSPACES = {
+    "Portfolio Exposure": {"Overview": show_stresses, "Margin agreements": show_agreements},
+    "Scenario Analysis": {
+        "Portfolio stresses": show_stresses,
+        "Valuation and attribution": show_attribution,
+        "Instruments": show_instruments,
+    },
+    "Exposure Dynamics": {
+        "Historical replay": show_history,
+        "Monte Carlo exposure": show_simulation,
+    },
+    "Model Validation": {
+        "Reference calculations": show_benchmarks,
+        "Market study": show_market,
+        "Empirical validation": show_flows,
+    },
 }
 
 
 def main() -> None:
-    st.set_page_config(page_title="SA-CCR Exposure Explorer", layout="wide")
-    st.title("SA-CCR Exposure Explorer")
-    page = st.sidebar.radio("Analysis", tuple(PAGES))
-    st.sidebar.caption(
-        "Synthetic holdings · public transaction summaries · frozen reference calculations"
+    st.set_page_config(page_title="Counterparty credit risk", layout="wide")
+    st.sidebar.title("SA-CCR")
+    section = st.sidebar.radio("Workspace", tuple(WORKSPACES))
+    views = WORKSPACES[section]
+    st.title(section)
+    name = st.radio(
+        "Analysis", tuple(views), horizontal=True, key=section, label_visibility="collapsed"
     )
-    PAGES[page]()
+    view = views[name]
+    if view is show_stresses:
+        show_stresses(stress=section == "Scenario Analysis")
+    else:
+        if view is not show_agreements:
+            st.sidebar.info("Reference study · independent of your selected portfolio")
+        view()
 
 
 if __name__ == "__main__":
