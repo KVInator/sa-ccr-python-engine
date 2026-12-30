@@ -9,8 +9,8 @@ from math import fsum
 from statistics import median
 from time import perf_counter
 
-from saccr.analytics.demo import DEMO_SEED, generate_demo
 from saccr import SaccrEngine
+from saccr.analytics.demo import DEMO_SEED, generate_demo
 
 
 def measure(size: int) -> dict:
