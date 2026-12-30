@@ -91,7 +91,9 @@ def price(name: str, book: str, m: Market, elapsed: float) -> tuple[Trade, list[
             fields = {}
             value = 0
             for u, f, w in zip(ends, forwards, weights, strict=True):
-                periods.append(OptionPeriod(name, u - 0.5, u, u, N, f, strike))
+                periods.append(
+                    OptionPeriod(name, periods[-1].end_years if periods else s, u, u, N, f, strike)
+                )
                 value += (
                     N
                     * w
