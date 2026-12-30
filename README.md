@@ -4,6 +4,24 @@ A Python implementation of the Basel standardised approach for counterparty cred
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## Does resetting collateral always reduce exposure?
+
+Across **263 common dates in five historical windows**, the same 13 synthetic trades produced very different cash requirements. In the 2022 window, exposure with opening collateral frozen peaked at **USD 10.05m** on 8 March. The highest exposure after same-day calls was **USD 4.25m**. These peaks occur on different dates.
+
+![Historical EAD paths with opening cash, previous settled cash and updated balances](docs/figures/history.png)
+
+| Window start | Dates | Time roll | Market move | Cash effect | Closing EAD |
+|---|---:|---:|---:|---:|---:|
+| February 2020 | 53 | −0.163 | −0.587 | −0.141 | 3.134 |
+| February 2022 | 52 | −0.166 | +3.445 | −3.237 | 4.067 |
+| February 2023 | 51 | −0.151 | +1.149 | −0.947 | 4.075 |
+| July 2024 | 53 | −0.129 | −0.270 | +0.253 | 3.879 |
+| March 2025 | 54 | −0.168 | +0.507 | −0.329 | 4.034 |
+
+Amounts are USD millions. Opening EAD was 4.025m in each window. The 2024 reversal is instructive. Set B1 went from holding USD 888k to posting USD 1.084m. Freezing the original receipt would have left substantial excess collateral. Across the portfolio, updating balances raised closing exposure by USD 252,772 relative to frozen cash.
+
+The study applies observed market changes and volatility and spread proxies to illustrative contracts. It uses common observation dates and assumes immediate cash settlement. [Seven data sources, limitations and rebuild commands](docs/history.md) · [Notebook section 13](notebooks/sa_ccr_analysis.ipynb) · Streamlit **Historical replay**
+
 ## What drove the change in exposure?
 
 On a synthetic two-date book covering five asset classes, EAD rose from **USD 6.55m to USD 10.16m** with collateral frozen. Replaying daily variation margin brought closing EAD down to **USD 4.58m**. The margin response reversed the direction of the change.

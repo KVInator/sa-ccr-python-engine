@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.4.0** · **Next review: v1.5 simulation**
+**Current version: v1.4.1** · **Next review: v1.5 simulation**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -11,6 +11,7 @@
 | v1.3 | Empirical model validation and remediation | Complete with open validation findings |
 | v1.3.1 | Package layout, dashboard modules, versioned file contracts and reproducible checks | Complete |
 | v1.4 | Multi-asset valuation and EAD attribution | Complete on matched synthetic book |
+| v1.4.1 | [Historical market replay](history.md) across five matched windows | Complete |
 | v1.5 | Monte Carlo exposure benchmarking | Proposed |
 | v2.0 | Final validation and publication | Proposed |
 
