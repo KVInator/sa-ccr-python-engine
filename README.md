@@ -1,86 +1,27 @@
 # SA-CCR Python Engine
 
-A Python implementation of the Basel standardised approach for counterparty credit risk (SA-CCR) for rates, FX, credit, equity and commodity derivatives. It traces trade economics through supervisory add-ons, collateral and legal netting to exposure at default (EAD).
+A bilateral derivatives portfolio can become more expensive to close out even when its marks are unchanged. This project calculates exposure at default (EAD) under the Basel standardised approach for counterparty credit risk, traces the result to individual trades and examines how market moves and collateral settlement change the exposure.
 
-[Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
+On a simulated portfolio of 4,096 trades, a ten-business-day extension to close-out raises EAD by USD 99.38 million. Halving received variation margin raises it by USD 34.01 million. The first shock changes future exposure through maturity weights. The second changes current collateral coverage and can also affect the supervisory multiplier. Both comparisons hold the original positions fixed.
 
-## What happens when collateral is ten business days out of date?
+[Executed analysis](notebooks/sa_ccr_analysis.ipynb) · [Install and run](#run-locally) · [Input schema](docs/input-format.md) · [Validation evidence](docs/validation.md)
 
-On the same 32,768 paths, average positive exposure rises from **$21,467 to $166,177** when the portfolio is valued against cash from ten business days earlier. The $144,710 increase has a paired standard error of $335. The benchmark follows four synthetic trades for one year.
+## Results at a glance
 
-![Expected exposure by date under separate sets, netting, daily settlement and delayed collateral](docs/figures/mc-ee.png)
+| Experiment | Comparison | Finding |
+|---|---|---|
+| Portfolio | 64 counterparties, 82 legal sets | USD 1,721.21m base EAD after caps |
+| Settlement | 13 trades, five historical windows | In March 2022 peak frozen exposure exceeded USD 10m. The peak after daily calls was USD 4.25m. |
+| Simulation | Four trades, 32,768 matched paths | Using ten-day-old cash raised mean exposure from USD 21,467 to USD 166,177. |
+| Independent calculation | 49 cases against a pinned implementation | 46 agreed within tolerance. All three exceptions contain a six-month swap. |
 
-| Treatment | EPE (USD) | Effective EPE | Year-end P95 | Year-end P99 | Initial SA-CCR EAD |
-|---|---:|---:|---:|---:|---:|
-| Separate sets | 671,762 | 671,762 | 3,845,875 | 5,786,693 | 5,224,505 |
-| One netting set | 513,746 | 513,747 | 3,623,277 | 5,578,748 | 5,224,505 |
-| Daily settlement | 21,467 | 23,071 | 50,000 | 65,264 | 1,672,351 |
-| Ten-day gap | 166,177 | 169,324 | 744,312 | 1,117,174 | 1,672,351 |
+These experiments use different books. Their sizes and starting values are deliberately distinct. The portfolio measures concentration, the smaller books isolate mechanisms, and the external comparison tests individual calculations.
 
-Netting cuts simulated EPE by **23.5%**. Initial SA-CCR EAD stays unchanged because the four zero-value trades belong to different asset classes and their supervisory add-ons sum across classes. The two cash scenarios share one initial margin agreement and differ in which settled balance the simulation uses.
-
-![Pointwise 99th percentile exposure over the first year](docs/figures/mc-p99.png)
-
-The gap P99 comes close to the supervisory PFE of $1,119,537 in this run. The [benchmark notes](docs/simulation.md) explain why that agreement is incidental. Explore **Monte Carlo exposure** in the dashboard or section 14 of the [executed notebook](notebooks/sa_ccr_analysis.ipynb).
-
-~~~bash
-python scripts/simulation.py --audit scratch/simulation.xlsx
-~~~
-
-## Does resetting collateral always reduce exposure?
-
-Across **263 common dates in five historical windows**, the same 13 synthetic trades produced very different cash requirements. In the 2022 window, exposure with opening collateral frozen peaked at **USD 10.05m** on 8 March. The highest exposure after same-day calls was **USD 4.25m**. These peaks occur on different dates.
-
-![Historical EAD paths with opening cash, previous settled cash and updated balances](docs/figures/history.png)
-
-| Window start | Dates | Time roll | Market move | Cash effect | Closing EAD |
-|---|---:|---:|---:|---:|---:|
-| February 2020 | 53 | −0.163 | −0.587 | −0.141 | 3.134 |
-| February 2022 | 52 | −0.166 | +3.445 | −3.237 | 4.067 |
-| February 2023 | 51 | −0.151 | +1.149 | −0.947 | 4.075 |
-| July 2024 | 53 | −0.129 | −0.270 | +0.253 | 3.879 |
-| March 2025 | 54 | −0.168 | +0.507 | −0.329 | 4.034 |
-
-Amounts are USD millions. Opening EAD was 4.025m in each window. The 2024 reversal is instructive. Set B1 went from holding USD 888k to posting USD 1.084m. Freezing the original receipt would have left substantial excess collateral. Across the portfolio, updating balances raised closing exposure by USD 252,772 relative to frozen cash.
-
-The study applies observed market changes and volatility and spread proxies to illustrative contracts. It uses common observation dates and assumes immediate cash settlement. [Seven data sources, limitations and rebuild commands](docs/history.md) · [Notebook section 13](notebooks/sa_ccr_analysis.ipynb) · Streamlit **Historical replay**
-
-## What drove the change in exposure?
-
-On a synthetic two-date book covering five asset classes, EAD rose from **USD 6.55m to USD 10.16m** with collateral frozen. Replaying daily variation margin brought closing EAD down to **USD 4.58m**. The margin response reversed the direction of the change.
-
-![USD exposure bridge from opening contracts through market moves and daily margin calls](docs/figures/attribution.png)
-
-| Step | Change in USD | EAD in USD |
-|---|---:|---:|
-| Opening, 7 December 2026 | | 6,546,898.83 |
-| Retire short FX forward and roll survivors | −37,117.73 | 6,509,781.10 |
-| Add oil call | +2,173,775.02 | 8,683,556.12 |
-| Reassign FX forward within counterparty A | +506.37 | 8,684,062.49 |
-| Seven market moves | +1,477,746.75 | 10,161,809.24 |
-| Replay cash calls through 11 December | −5,584,858.17 | 4,576,951.08 |
-
-The oil shock reduces EAD by USD 2.43m after the equity rally, against USD 2.13m in isolation. Exact Shapley attribution averages the incremental oil effect over every ordering and assigns a USD 2.34m reduction. The seven market contributions reconcile to the same USD 1.48m increase across 128 market subsets. The lifecycle and collateral steps retain their stated order.
-
-The experiment uses discounted cash flows, Black and Bachelier options and a quarterly default model. Independent discounted legs and numerical payoff integration reproduce all 28 endpoint marks within half a cent. The market path and legal changes are illustrative. [Valuation assumptions and replay commands](docs/valuation.md) · [Executed study, section 12](notebooks/sa_ccr_analysis.ipynb)
-
-## Portfolio stress study
-
-On the 4,096-trade demonstration book, adding **10 business days** to the effective margin period of risk (MPOR) raises EAD by **USD 99.38m**, and **halving received variation margin** raises it by **USD 34.01m**.
-
-![Portfolio EAD changes from the independent MPOR and received VM stresses](docs/figures/margin-stresses.png)
-
-Both stresses use the same trades, signed marks, FX rates and netting membership. Each changes one input relative to the base. Replacement cost (RC) and potential future exposure (PFE) are component totals before caps. Amounts are in USD millions.
-
-| Recalculation | Pre-cap RC | Pre-cap PFE | Final EAD | Δ EAD | Δ EAD % |
-|---|---:|---:|---:|---:|---:|
-| Base | 122.39 | 1,109.01 | 1,721.21 | 0.00 | 0.00% |
-| Add 10 business days to effective MPOR on margined sets | 122.39 | 1,181.41 | 1,820.59 | +99.38 | +5.77% |
-| Halve received variation margin | 143.54 | 1,112.17 | 1,755.23 | +34.01 | +1.98% |
-
-Longer margin period of risk (MPOR) raises pre-cap PFE by USD 72.39m through the maturity factor. The variation-margin stress increases pre-cap replacement cost by USD 21.14m and also affects the PFE multiplier. Final EAD changes reflect alpha and any binding caps. Deltas use unrounded results.
+## Portfolio construction and data
 
 The **4,096 trades, 64 counterparties and 82 netting sets** form a simulated portfolio. Size and tenor summaries come from 20 public DTCC reports from 1–4 December 2026, and ECB reference rates supply FX as of 4 December. Trade memberships, marks and margin balances are simulated. [Construction, filters and coverage](docs/portfolio-data.md)
+
+The [portfolio generator](saccr/analytics/demo.py) uses a fixed seed and reported instrument families to produce repeatable scenarios. Public reporting does not reveal bilateral netting relationships. Those relationships are assumptions here. The engine accepts a separate [file contract](docs/input-format.md) for supplied positions and balances.
 
 ## From contract terms to exposure
 
@@ -107,6 +48,22 @@ An unmargined set uses $\max(V-C,0)$. For positive $A$, excess collateral can al
 $$PFE=A\min\left(1,0.05+0.95\exp\left(\frac{V-C}{1.90A}\right)\right).$$
 
 Zero add-on gives zero PFE. The engine computes $1.4(RC+PFE)$ and applies caps before summing final exposures. In [CP0023-A](notebooks/sa_ccr_analysis.ipynb), the unmargined recalculation reduces USD 15.38m to USD 12.82m. That USD 2.56m difference explains why applying alpha to the portfolio component totals alone overstates final EAD.
+
+## Portfolio stress study
+
+On the 4,096-trade demonstration book, adding **10 business days** to the effective margin period of risk (MPOR) raises EAD by **USD 99.38m**, and **halving received variation margin** raises it by **USD 34.01m**.
+
+![Portfolio EAD changes from the independent MPOR and received VM stresses](docs/figures/margin-stresses.png)
+
+Both stresses use the same trades, signed marks, FX rates and netting membership. Each changes one input relative to the base. Replacement cost (RC) and potential future exposure (PFE) are component totals before caps. Amounts are in USD millions.
+
+| Recalculation | Pre-cap RC | Pre-cap PFE | Final EAD | Δ EAD | Δ EAD % |
+|---|---:|---:|---:|---:|---:|
+| Base | 122.39 | 1,109.01 | 1,721.21 | 0.00 | 0.00% |
+| Add 10 business days to effective MPOR on margined sets | 122.39 | 1,181.41 | 1,820.59 | +99.38 | +5.77% |
+| Halve received variation margin | 143.54 | 1,112.17 | 1,755.23 | +34.01 | +1.98% |
+
+Longer margin period of risk (MPOR) raises pre-cap PFE by USD 72.39m through the maturity factor. The variation-margin stress increases pre-cap replacement cost by USD 21.14m and also affects the PFE multiplier. Final EAD changes reflect alpha and any binding caps. Deltas use unrounded results.
 
 ## Legal sets and margin agreements
 
@@ -168,7 +125,7 @@ All three principal profiles have an arithmetic mean of USD 8m. Weighting by int
 
 The [15-trade study](saccr/analytics/instruments.py) also compares equity option exercise styles and decomposes asset-or-nothing calls and puts. A [separate numerical calculation](docs/validation.md#numerical-instrument-reference) agrees on **61 of 61 stages** across the 15 fixtures. [Input schema](docs/input-format.md#scheduled-principal-and-exercise) · [Payoff identities](docs/methodology.md#contract-schedules-and-exercise) · [Validation](docs/validation.md#instrument-lifecycle-checks)
 
-## What changes when the marks move?
+## EUR curve sensitivity
 
 Raising a flat curve from 3% to 4% increases exposure at default (EAD) from **EUR 0.91m to EUR 5.39m** on 24 synthetic swaps. The supervisory add-on stays at EUR 548,309. The higher trade values increase replacement cost and remove the discount to potential future exposure.
 
@@ -181,6 +138,105 @@ Raising a flat curve from 3% to 4% increases exposure at default (EAD) from **EU
 | 4% | 3,604,895 | 3,304,895 | 548,309 | 5,394,486 | +4,485,979 |
 
 Amounts are EUR, rounded after aggregation. [QuantLib](research/price_swaps.py) values the same trades on each curve. A discounted cash-flow check reconciles all 72 marks. Four legal sets keep their original collateral. At 2%, the negative portfolio mark hides positive exposure in individual sets.
+
+## Valuation and EAD attribution
+
+On a synthetic two-date book covering five asset classes, EAD rose from **USD 6.55m to USD 10.16m** with collateral frozen. Replaying daily variation margin brought closing EAD down to **USD 4.58m**. The margin response reversed the direction of the change.
+
+![USD exposure bridge from opening contracts through market moves and daily margin calls](docs/figures/attribution.png)
+
+| Step | Change in USD | EAD in USD |
+|---|---:|---:|
+| Opening, 7 December 2026 | | 6,546,898.83 |
+| Retire short FX forward and roll survivors | −37,117.73 | 6,509,781.10 |
+| Add oil call | +2,173,775.02 | 8,683,556.12 |
+| Reassign FX forward within counterparty A | +506.37 | 8,684,062.49 |
+| Seven market moves | +1,477,746.75 | 10,161,809.24 |
+| Replay cash calls through 11 December | −5,584,858.17 | 4,576,951.08 |
+
+The oil shock reduces EAD by USD 2.43m after the equity rally, against USD 2.13m in isolation. Exact Shapley attribution averages the incremental oil effect over every ordering and assigns a USD 2.34m reduction. The seven market contributions reconcile to the same USD 1.48m increase across 128 market subsets. The lifecycle and collateral steps retain their stated order.
+
+The experiment uses discounted cash flows, Black and Bachelier options and a quarterly default model. Independent discounted legs and numerical payoff integration reproduce all 28 endpoint marks within half a cent. The market path and legal changes are illustrative. [Valuation assumptions and replay commands](docs/valuation.md) · [Executed study, section 6](notebooks/sa_ccr_analysis.ipynb)
+
+## Historical market replay
+
+Across **263 common dates in five historical windows**, the same 13 synthetic trades produced very different cash requirements. In the 2022 window, exposure with opening collateral frozen peaked at **USD 10.05m** on 8 March. The highest exposure after same-day calls was **USD 4.25m**. These peaks occur on different dates.
+
+![Historical EAD paths with opening cash, previous settled cash and updated balances](docs/figures/history.png)
+
+| Window start | Dates | Time roll | Market move | Cash effect | Closing EAD |
+|---|---:|---:|---:|---:|---:|
+| February 2020 | 53 | −0.163 | −0.587 | −0.141 | 3.134 |
+| February 2022 | 52 | −0.166 | +3.445 | −3.237 | 4.067 |
+| February 2023 | 51 | −0.151 | +1.149 | −0.947 | 4.075 |
+| July 2024 | 53 | −0.129 | −0.270 | +0.253 | 3.879 |
+| March 2025 | 54 | −0.168 | +0.507 | −0.329 | 4.034 |
+
+Amounts are USD millions. Opening EAD was 4.025m in each window. The 2024 reversal is instructive. Set B1 went from holding USD 888k to posting USD 1.084m. Freezing the original receipt would have left substantial excess collateral. Across the portfolio, updating balances raised closing exposure by USD 252,772 relative to frozen cash.
+
+The study applies observed market changes and volatility and spread proxies to illustrative contracts. It uses common observation dates and assumes immediate cash settlement. [Seven data sources, limitations and rebuild commands](docs/history.md) · [Notebook section 6](notebooks/sa_ccr_analysis.ipynb) · Streamlit **Historical replay**
+
+## Monte Carlo exposure and settlement risk
+
+The one-year experiment follows a payer swap, an FX forward, an equity forward and bought credit protection. Each starts at zero value and survives the horizon. Daily shocks use 1,739 aligned changes from 2019 through 2025. The two-year Treasury yield and Baa spread are proxies. The rate factor follows Hull–White dynamics, spot prices follow geometric Brownian motion and log spread reverts to its long-run level. The [simulation notes](docs/simulation.md) give the contract conventions, annualised volatilities and discount bond formula.
+
+For path $j$ and day $t$, let $V$ denote the signed net mark and $C$ the signed cash held. The exposure profile and its time average are
+
+$$
+EE_t = \frac{1}{N}\sum_{j=1}^{N}\max(V_{j,t}-C_{j,t},0), \qquad
+EPE = \frac{1}{250}\sum_{t=1}^{250} EE_t.
+$$
+
+Effective EPE averages the running maximum of daily EE. Separate legal sets take the positive part before summing. The lagged experiment uses the settled balance ten business days earlier, with zero opening cash. All four treatments share path draws, which allows uncertainty to be measured on paired differences.
+
+On the same 32,768 paths, average positive exposure rises from **USD 21,467 to USD 166,177** when the portfolio is valued against cash from ten business days earlier. The USD 144,710 increase has a paired standard error of USD 335. The benchmark follows four synthetic trades for one year.
+
+![Expected exposure by date under separate sets, netting, daily settlement and delayed collateral](docs/figures/mc-ee.png)
+
+| Treatment | EPE (USD) | Effective EPE | Year-end P95 | Year-end P99 | Initial SA-CCR EAD |
+|---|---:|---:|---:|---:|---:|
+| Separate sets | 671,762 | 671,762 | 3,845,875 | 5,786,693 | 5,224,505 |
+| One netting set | 513,746 | 513,747 | 3,623,277 | 5,578,748 | 5,224,505 |
+| Daily settlement | 21,467 | 23,071 | 50,000 | 65,264 | 1,672,351 |
+| Ten-day gap | 166,177 | 169,324 | 744,312 | 1,117,174 | 1,672,351 |
+
+Netting cuts simulated EPE by **23.5%**. Initial SA-CCR EAD stays unchanged because the four zero-value trades belong to different asset classes and their supervisory add-ons sum across classes. The two cash scenarios share one initial margin agreement and differ in which settled balance the simulation uses.
+
+![Pointwise 99th percentile exposure over the first year](docs/figures/mc-p99.png)
+
+The gap P99 comes close to the supervisory PFE of USD 1,119,537 in this run. The [benchmark notes](docs/simulation.md) explain why that agreement is incidental. Explore **Monte Carlo exposure** in the dashboard or section 7 of the [executed notebook](notebooks/sa_ccr_analysis.ipynb).
+
+![Daily and delayed collateral at the 99th percentile](docs/figures/mc-collateral.png)
+
+The collateralised profile flattens after the first ten days because subsequent observations compare current marks with a rolling balance. The day-250 gap P99 moved from USD 1.109m to USD 1.131m and then USD 1.117m across nested samples of 8,192, 16,384 and 32,768 paths. The EPE standard error fell from USD 827 to USD 414. That standard error describes the mean alone. The experiment does not simulate default, liquidation or wrong-way risk.
+
+## Out-of-time distribution checks
+
+The [six-week study](docs/market-study.md) retains **6,814,668 of 29,300,528** DTCC messages from 180 daily archives. Four weeks determine the generator. Two later weeks test its size, currency and maturity distributions. The largest miss comes from FX forwards.
+
+![Median USD notional gap between generated samples and the two-week holdout](docs/figures/holdout.png)
+
+The FX median falls from USD 9.13m in the fit window to USD 2.68m in the holdout. The generated median is USD 8.31m. A close tenor mix therefore provides little assurance about size. Single-name CDS also depends on the reporting population. The CFTC and SEC holdout medians are USD 55m and USD 2m respectively.
+
+The public data describe reported flows. The EUR experiment uses a separate synthetic book. [Archive filters and coverage](docs/market-study.md#public-sample) · [Matched swap terms](docs/market-study.md#matched-eur-swaps) · [Rebuild the evidence](docs/market-study.md#reproduction)
+
+## FX generator selection and retest
+
+A model that weights FX trades by recent platform activity reduced the original exposure error from **+16.2% to +2.6%**. On two fresh reporting days the result reversed. The same model underestimated exposure by **30.8%**, compared with **19.9%** for the existing generator.
+
+![Matched FX exposure errors on the original holdout and two fresh reporting days](docs/figures/retest.png)
+
+The study compares five size models across 20 development weeks. Each model supplies sizes to the same 100 synthetic one-year forwards across ten netting sets. The reference takes its sizes from held-out transaction reports. All marks, directions and collateral terms stay fixed.
+
+| FX size source | Replay EAD, 30 Nov–11 Dec | Retest EAD, 14–15 Dec |
+|---|---:|---:|
+| Observed quantiles | $59.22m | $86.04m |
+| Conditional generator | $68.81m | $68.95m |
+| Platform challenger | $60.78m | $59.52m |
+
+**Decision.** Keep the conditional baseline. The platform challenger won 12 of 20 development weeks on distribution error. The fresh sample contains 1,091 reports over just two days, so neither method has established a durable advantage.
+
+The [validation report](docs/flow-validation.md) explains how the six-month panel of 396 FX and credit archives was filtered, why a change in platform mix matters more than a change in currency-pair mix, and how to reproduce the retest. The [executed notebook](notebooks/sa_ccr_analysis.ipynb) includes rolling diagnostics, distribution overlays and quantile comparisons in section 8.
 
 ## Independent comparison
 
@@ -198,39 +254,11 @@ The engine and [sa-ccr-python](https://github.com/sa-ccr/sa-ccr-python/tree/d766
 
 **Why the sign changes.** The six-month payer alone produces USD 10,558.06 less EAD in this engine. Against a four-year receiver, the smaller payer exposure weakens the hedge. Duration then adds USD 10,558.06 to the difference and bucket aggregation adds another USD 7,975.39. [Full attribution, source code links and limits](docs/validation.md#independent-implementation)
 
-### How much does the hedge help?
+### Hedge direction and collateral
 
 ![Pre-cap EAD for 40 combinations of hedge direction, margin period and signed cash collateral](docs/figures/benchmark-stresses.png)
 
 Each row pairs two USD 10m swaps with the same combined USD 80,000 mark. At ten business days and USD 80,000 received, changing the two-year payer to a receiver reduces EAD from **USD 154,665 to USD 100,204**. Additional collateral still lowers potential future exposure (PFE) after replacement cost reaches zero. These are synthetic sensitivities with fixed marks.
-
-## Does the public sample hold up out of time?
-
-The [six-week study](docs/market-study.md) retains **6,814,668 of 29,300,528** DTCC messages from 180 daily archives. Four weeks determine the generator. Two later weeks test its size, currency and maturity distributions. The largest miss comes from FX forwards.
-
-![Median USD notional gap between generated samples and the two-week holdout](docs/figures/holdout.png)
-
-The FX median falls from USD 9.13m in the fit window to USD 2.68m in the holdout. The generated median is USD 8.31m. A close tenor mix therefore provides little assurance about size. Single-name CDS also depends on the reporting population. The CFTC and SEC holdout medians are USD 55m and USD 2m respectively.
-
-The public data describe reported flows. The EUR experiment uses a separate synthetic book. [Archive filters and coverage](docs/market-study.md#public-sample) · [Matched swap terms](docs/market-study.md#matched-eur-swaps) · [Rebuild the evidence](docs/market-study.md#reproduction)
-
-## Would a better fit improve exposure accuracy?
-
-A model that weights FX trades by recent platform activity reduced the original exposure error from **+16.2% to +2.6%**. On two fresh reporting days the result reversed. The same model underestimated exposure by **30.8%**, compared with **19.9%** for the existing generator.
-
-![Matched FX exposure errors on the original holdout and two fresh reporting days](docs/figures/retest.png)
-
-The study compares five size models across 20 development weeks. Each model supplies sizes to the same 100 synthetic one-year forwards across ten netting sets. The reference takes its sizes from held-out transaction reports. All marks, directions and collateral terms stay fixed.
-
-| FX size source | Replay EAD, 30 Nov–11 Dec | Retest EAD, 14–15 Dec |
-|---|---:|---:|
-| Observed quantiles | $59.22m | $86.04m |
-| Conditional generator | $68.81m | $68.95m |
-| Platform challenger | $60.78m | $59.52m |
-
-**Decision.** Keep the conditional baseline. The platform challenger won 12 of 20 development weeks on distribution error. The fresh sample contains 1,091 reports over just two days, so neither method has established a durable advantage.
-
-The [validation report](docs/flow-validation.md) explains how the six-month panel of 396 FX and credit archives was filtered, why a change in platform mix matters more than a change in currency-pair mix, and how to reproduce the retest. The [executed notebook](notebooks/sa_ccr_analysis.ipynb) includes rolling diagnostics, distribution overlays and quantile comparisons in section 11.
 
 ## Model scope and validation
 
@@ -246,13 +274,33 @@ The engine implements bilateral Basel SA-CCR with single, split and shared margi
 
 The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27) within the precision of their published figures. The [validation notes](docs/validation.md) give the reference totals, sign checks and exposure cap cases. [Roadmap](docs/roadmap.md)
 
-## Explore the results
+### Additional numerical controls
 
-| Entry point | Workflow |
+Independent formula checks cover bought single-name equity calls and puts at three margin horizons. The analytical equity-forward positive exposure is USD 701,070.99 against a simulated USD 703,048.81, a difference of 0.291 standard errors. Refining the analytical covariance grid from 250 to 1,000 steps changes the reference by less than one cent. This control isolates the equity calculation. It cannot establish the accuracy of the joint tail or the proxy spread process.
+
+## Implementation and performance
+
+Portfolio inputs are parsed once into typed contracts. The engine expands schedules into signed components and calculates legal-set exposures. Scenario runs retain the original book and the changed assumption. Reporting consumes these same results for the notebook, workbook and dashboard. The Monte Carlo experiment vectorises over paths and keeps a rolling cash history while accumulating daily means.
+
+Measured in separate Linux x86-64 processes using Python 3.11.18 on a shared Xeon Platinum 8573C host. Each book uses seed 20261204 and 100 trades per counterparty. Times cover three consecutive engine evaluations, excluding generation, input parsing and Excel. Peak resident memory includes generation and the interpreter. Each repeated EAD total agreed exactly within its book.
+
+| Trades | Median seconds | Range in seconds | Peak MiB |
+|---:|---:|---:|---:|
+| 100 | 0.011 | 0.009–0.012 | 21.2 |
+| 1,000 | 0.034 | 0.033–0.044 | 23.9 |
+| 10,000 | 0.567 | 0.532–0.596 | 55.7 |
+| 100,000 | 4.696 | 4.456–7.467 | 365.3 |
+
+These are observed single-host timings. The spread at 100,000 trades makes extrapolation to another machine unreliable. Run `python -m research.scaling` on macOS or Linux to measure the local workload.
+
+## Working with the dashboard
+
+| Workspace | Use it to |
 |---|---|
-| **Streamlit dashboard** | Run the published preset, build a custom demo or upload a portfolio. Adjust either stress, rank counterparty exposures and drill down to a netting set. |
-| **Jupyter notebook** | Inspect the executed evidence on GitHub or run the same figures and tables locally with a different portfolio, shock, counterparty or netting set. |
-| **CLI and Excel audit** | Generate the input files, reproduce the scenario table and export base or stressed exposures. Trace netting-set totals through add-ons, hedging sets and individual trade components. |
+| Portfolio Exposure | Load the default or uploaded book, rank counterparties, inspect components and export the audit. Choose Margin agreements for the separate legal arrangements. |
+| Scenario Analysis | Compare MPOR and cash shocks on the active book. Valuation attribution and instrument experiments use their own fixed contracts. |
+| Exposure Dynamics | Choose a historical window or simulate a four-trade portfolio. Switch to collateralised profiles to inspect residual tail risk. |
+| Model Validation | Inspect reference discrepancies, market coverage and the FX retest. |
 
 ## Run locally
 
@@ -270,7 +318,7 @@ python -m streamlit run scripts/dashboard.py
 python -m jupyterlab notebooks/sa_ccr_analysis.ipynb
 ~~~
 
-For a terminal-only run, install with `python -m pip install -e .` and reproduce the portfolio below. Use `saccr --verbose calculate` with the same arguments to log run settings to stderr.
+The same environment provides the terminal commands below. Use `saccr --verbose calculate` with the same arguments to log run settings to stderr.
 
 ### Reproduce the portfolio stresses
 
@@ -295,6 +343,7 @@ python scripts/compare_engines.py --audit scratch/benchmark.xlsx
 python scripts/instrument_study.py --audit scratch/instruments.xlsx
 python scripts/market_study.py --audit scratch/market.xlsx
 python scripts/flow_study.py --audit scratch/validation.xlsx
+python scripts/exhibits.py
 ~~~
 
 The bundled studies run offline. See the [study commands](docs/reproduction.md), [input format](docs/input-format.md) and [public archive procedure](docs/flow-validation.md#reproduction).
@@ -310,6 +359,15 @@ The bundled studies run offline. See the [study commands](docs/reproduction.md),
 | [Reporting](saccr/reporting/) and [dashboard](saccr/dashboard/) | File contracts, tables, figures, Excel exports and interactive pages |
 | [Scripts](scripts/) and [tests](scripts/tests/) | Command entry points and discoverable regression suites |
 | [Research](research/) | Archive processing and independent reference calculations |
-| [Notebook](notebooks/sa_ccr_analysis.ipynb) and [documentation](docs/) | Executed analysis, conventions and validation findings |
+| [Notebook](notebooks/sa_ccr_analysis.ipynb) and [documentation](docs/) | Worked analysis, input conventions and supporting evidence |
 
-**Upgrading from v1.3.0.** Reinstall the editable project after pulling. The public imports `from saccr import InputError, Portfolio, SaccrEngine` are unchanged. Internal modules moved into the packages above. Run reference tools from the checkout with `python -m research.<module>`. Existing portfolios still load without a schema field.
+## References
+
+- [Basel CRE52, standardised counterparty credit risk](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/52/inforce/2023-01-01/published/2020-06-05)
+- [Basel CRE99, worked examples](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/99/inforce/2023-01-01/published/2020-03-27)
+- [DTCC and ECB selection and transformations](docs/portfolio-data.md) and [historical market series](docs/history.md)
+- [External implementation, revision and comparison tolerances](docs/validation.md)
+
+## Author
+
+Kartik Vij
