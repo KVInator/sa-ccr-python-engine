@@ -25,14 +25,14 @@ notebook = [
 dev = ["ruff>=0.12,<1", "build>=1.2,<2"]
 
 [project.scripts]
-saccr = "saccr.cli:main"
+"saccr.data" = ["*.json"]
 
 [tool.setuptools.packages.find]
 include = ["saccr", "saccr.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-saccr = ["data/*.json"]
+"saccr.data" = ["*.json"]
 
 [tool.ruff]
 target-version = "py310"
