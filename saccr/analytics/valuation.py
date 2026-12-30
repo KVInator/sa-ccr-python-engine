@@ -63,6 +63,7 @@ def price(name: str, book: str, m: Market, elapsed: float) -> tuple[Trade, list[
     if name in ("irs", "ois", "fra", "cap", "floor", "swaption"):
         basis = 0 if name == "ois" else 0.002
         ends = [s + 0.5 * i for i in range(1, 4)]
+        ends[-1] = t
         forwards = [(df(u - 0.5, basis) / df(u, basis) - 1) * 2 for u in ends]
         weights = [0.5 * df(u) for u in ends]
         annuity = sum(weights)
