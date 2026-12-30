@@ -353,3 +353,11 @@ def write_atomic(target: Path | BinaryIO, write: Callable[[Path | BinaryIO], Non
         stage.replace(target)
     finally:
         stage.unlink(missing_ok=True)
+
+
+def write_study(target: Path | BinaryIO, sheets: Iterable[tuple[str, Iterable[Record]]]) -> None:
+    """Stream ordered study tables to a file or in-memory dashboard download."""
+    book = audit_workbook()
+    for title, rows in sheets:
+        write_sheet(book, title, rows)
+    write_atomic(target, book.save)

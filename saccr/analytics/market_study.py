@@ -6,7 +6,7 @@ from typing import BinaryIO
 from saccr.analytics.instruments import InstrumentStudy, instrument_checks
 from saccr.analytics.market import FLOW_SEED, FlowStudy
 from saccr.analytics.marks import MarkStudy, contracts
-from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
+from saccr.reporting.report import write_study
 
 
 class MarketStudy:
@@ -19,7 +19,6 @@ class MarketStudy:
         self.retained = sum(r["retained"] for r in reports)
 
     def write_audit(self, target: Path | BinaryIO) -> None:
-        book = audit_workbook()
         flow = self.flow
         pricing = self.pricing
         settings = dict(
@@ -34,14 +33,18 @@ class MarketStudy:
             contract_hash=pricing.source["scenarios"][0]["contracts"],
             **flow.data["fx"],
         )
-        write_sheet(book, "Inputs", (dict(field=k, value=v) for k, v in settings.items()))
-        write_sheet(book, "Holdout", flow.rows)
-        write_sheet(book, "Quantiles", flow.quantiles)
-        write_sheet(book, "Coverage", flow.coverage)
-        write_sheet(book, "Archives", flow.reports())
-        write_sheet(book, "Contracts", contracts())
-        write_sheet(book, "Marks EUR", pricing.marks)
-        write_sheet(book, "Sets EUR", pricing.sets)
-        write_sheet(book, "Curves EUR", pricing.rows)
-        write_sheet(book, "Instrument checks", self.checks)
-        write_atomic(target, book.save)
+        write_study(
+            target,
+            (
+                ("Inputs", (dict(field=k, value=v) for k, v in settings.items())),
+                ("Holdout", flow.rows),
+                ("Quantiles", flow.quantiles),
+                ("Coverage", flow.coverage),
+                ("Archives", flow.reports()),
+                ("Contracts", contracts()),
+                ("Marks EUR", pricing.marks),
+                ("Sets EUR", pricing.sets),
+                ("Curves EUR", pricing.rows),
+                ("Instrument checks", self.checks),
+            ),
+        )

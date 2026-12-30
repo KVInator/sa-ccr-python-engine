@@ -163,39 +163,39 @@ class Attribution:
     def write_audit(self, target):
         from dataclasses import asdict
 
-        from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
+        from saccr.reporting.report import write_study
 
-        book = audit_workbook()
-        for name, rows in (
+        write_study(
+            target,
             (
-                "Run",
-                [
-                    dict(
-                        call_interval=self.frequency,
-                        mpor_days=self.sets[0]["mpor_days"],
-                        source="Synthetic",
-                        currency="USD",
-                    )
-                ],
+                (
+                    "Run",
+                    [
+                        dict(
+                            call_interval=self.frequency,
+                            mpor_days=self.sets[0]["mpor_days"],
+                            source="Synthetic",
+                            currency="USD",
+                        )
+                    ],
+                ),
+                ("Bridge", self.bridge),
+                ("Factors", self.effects),
+                ("Sets", self.sets),
+                ("Marks", self.marks),
+                ("Calls", self.calls),
+                (
+                    "Markets",
+                    [
+                        dict(
+                            date=str(OPEN + timedelta(days=d)),
+                            **asdict(Market.scenario(FACTORS, d / 4)),
+                        )
+                        for d in range(5)
+                    ],
+                ),
             ),
-            ("Bridge", self.bridge),
-            ("Factors", self.effects),
-            ("Sets", self.sets),
-            ("Marks", self.marks),
-            ("Calls", self.calls),
-            (
-                "Markets",
-                [
-                    dict(
-                        date=str(OPEN + timedelta(days=d)),
-                        **asdict(Market.scenario(FACTORS, d / 4)),
-                    )
-                    for d in range(5)
-                ],
-            ),
-        ):
-            write_sheet(book, name, rows)
-        write_atomic(target, book.save)
+        )
 
 
 def market_effects(values: dict[int, float]) -> list[dict]:

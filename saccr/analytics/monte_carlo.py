@@ -20,7 +20,7 @@ from saccr.analytics.simulation import (
     paths,
     variance,
 )
-from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
+from saccr.reporting.report import write_study
 
 
 def equity_reference(fit: dict, independent: bool = False) -> float:
@@ -141,7 +141,5 @@ class Simulation:
             )
 
     def write_audit(self, target):
-        book = audit_workbook()
-        for name in ("run", "summary", "profile", "benefits", "convergence", "validation"):
-            write_sheet(book, name.title(), getattr(self, name))
-        write_atomic(target, book.save)
+        names = ("run", "summary", "profile", "benefits", "convergence", "validation")
+        write_study(target, ((name.title(), getattr(self, name)) for name in names))
