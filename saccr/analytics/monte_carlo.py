@@ -23,19 +23,19 @@ from saccr.analytics.simulation import (
 from saccr.reporting.report import write_study
 
 
-def equity_reference(fit: dict, independent: bool = False) -> float:
+def equity_reference(fit: dict, independent: bool = False, *, steps: int = DAYS) -> float:
     """One-year positive equity-forward mark as an exchange of two lognormals."""
     sr, _, se, _ = fit["sigma"]
     rho = 0 if independent else fit["correlation"][0][2]
     b = loading(1)
     pv = sr**2 * variance(MEAN_REVERSION, 1)
-    dt = 1 / DAYS
+    dt = 1 / steps
     cov = (
         rho
         * se
         * sr
         * sqrt(dt * variance(MEAN_REVERSION, dt))
-        * sum(exp(-MEAN_REVERSION * i * dt) for i in range(DAYS))
+        * sum(exp(-MEAN_REVERSION * i * dt) for i in range(steps))
     )
     vol = sqrt(se**2 + b * b * pv + 2 * b * cov)
     asset = exp(-0.015)

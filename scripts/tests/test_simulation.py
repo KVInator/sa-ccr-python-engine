@@ -67,3 +67,15 @@ class ExposureSimulationTests(unittest.TestCase):
             self.assertTrue(all(b["usd"] > 0 for b in s.benefits))
         with self.assertRaises(ValueError):
             Simulation(0)
+
+    def test_equity_reference_grid(self):
+        from saccr.analytics.market import snapshot
+        from saccr.analytics.monte_carlo import equity_reference
+
+        fit = snapshot("exposure_fit.json")
+        fine = equity_reference(fit, steps=1000)
+        daily = equity_reference(fit)
+        weekly = equity_reference(fit, steps=50)
+        self.assertLess(abs(daily - fine), 0.01)
+        self.assertLess(abs(daily - fine), abs(weekly - fine))
+        self.assertEqual(equity_reference(fit, True), equity_reference(fit, True, steps=50))
