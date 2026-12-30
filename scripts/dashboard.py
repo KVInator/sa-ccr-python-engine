@@ -3,6 +3,7 @@
 import streamlit as st
 
 from saccr.dashboard.agreements import show_agreements
+from saccr.dashboard.attribution import show_attribution
 from saccr.dashboard.benchmarks import show_benchmarks
 from saccr.dashboard.flows import show_flows
 from saccr.dashboard.instruments import show_instruments
@@ -11,6 +12,7 @@ from saccr.dashboard.portfolio import show_stresses
 
 PAGES = {
     "Portfolio stresses": show_stresses,
+    "Valuation and attribution": show_attribution,
     "Margin agreements": show_agreements,
     "Instruments": show_instruments,
     "Market study": show_market,
