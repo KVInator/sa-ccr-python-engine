@@ -12,7 +12,7 @@ python scripts/simulation.py --paths 32768 --seed 150 --audit scratch/simulation
 python scripts/simulation.py --independent --audit scratch/independent.xlsx
 ~~~
 
-The workbook records the run, summary, profiles, paired differences, convergence and validation. The dashboard and notebook section 14 use the same calculations. The simulation runs offline using [frozen inputs](../saccr/data/exposure_fit.json). To refit, install the research extra and run the following in a clean checkout. The first command also refreshes historical replay data.
+The workbook records the run, summary, profiles, paired differences, convergence and validation. The dashboard and notebook section 7 use the same calculations. The simulation runs offline using [frozen inputs](../saccr/data/exposure_fit.json). To refit, install the research extra and run the following in a clean checkout. The first command also refreshes historical replay data.
 
 ~~~bash
 python -m research.history --download

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.5.0** · **Next review: v2.0 final validation**
+**Current version: v2.0.0**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | v1.4 | Multi-asset valuation and EAD attribution | Complete on matched synthetic book |
 | v1.4.1 | [Historical market replay](history.md) across five matched windows | Complete |
 | v1.5 | [Monte Carlo exposure benchmarking](simulation.md) | Complete on the matched book |
-| v2.0 | Final validation and publication | Proposed |
+| v2.0 | Final validation and publication | Complete with documented comparison differences |
 
 ## v1.3 · Empirical model validation and remediation
 
@@ -46,10 +46,7 @@ The [matched four-trade study](simulation.md) measures exposure under separate s
 
 ## v2.0 · Final validation and publication
 
-- Independently benchmark new calculations, including margined options. Resolve or document the three outstanding six-month swap discrepancies with reproducible evidence.
-- Run convergence studies, scalability benchmarks and large synthetic portfolio tests.
-- Consolidate the validation report, methodology, assumptions and limitations. Refresh the dashboard, executed notebook, figures and README together.
-- Audit the repository and reproduce the published results from a clean installation.
+The [published study](../README.md) covers the four dashboard workspaces and the executed notebook. The [validation record](validation.md) retains all three six-month differences. Additional controls cover margined equity options, option parity and equity covariance time steps. The [scaling experiment](../README.md#implementation-and-performance) runs through 100,000 trades.
 
 ## Scope
 

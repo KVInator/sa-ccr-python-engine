@@ -155,3 +155,11 @@ The [standalone reconstruction](../research/reference_instruments.py) reads CSV 
 All 61 applicable stages across 15 contracts agree within USD 0.01 or 1e-8 for delta. The largest absolute EAD difference is below USD 0.00004. The same tolerances apply to bump drift. These checks cover standalone USD trades with zero marks, no margin, at least one year remaining, annual schedule boundaries and an inactive collar ceiling. They test supervisory calculations, including the supplied Asian average. They cannot validate fair prices of exotic options or general portfolio aggregation.
 
 The third-party 49-case comparison above remains separate. Its three six-month differences remain open. See [reproduction and matched pricing checks](market-study.md#reproduction).
+
+## Additional analytical controls
+
+The [independent controls](../scripts/tests/test_controls.py) use a one-year, at-the-money, bought equity option on 10,000 shares at USD 100. VM, threshold, independent collateral and mark are zero. With single-name supervisory volatility 1.2 the absolute call and put deltas are Φ(0.6) and Φ(−0.6). At each of 10, 20 and 40 business days the expected EAD equals 1.4 times USD 1m times the absolute delta times 0.32 times 1.5√(days/250). These cases isolate the margin weight without a binding ceiling. Parity checks also cover zero variance and in-, at- and out-of-the-money strikes under normal and lognormal option conventions.
+
+The [simulation checks](../scripts/tests/test_simulation.py) compare the equity expectation using 50, 250 and 1,000 innovation steps per year. The respective USD values are 701070.99144, 701070.99037 and 701070.99033. With independent shocks the covariance term vanishes. This checks sensitivity of the analytical control only. Varying the settlement calendar would be a different experiment.
+
+Treat the three external differences as explained exceptions. The separate six-month duration and maturity tests fix the two conventions independently. The comparison still exits unsuccessfully in strict mode so a user requiring universal agreement can detect them.
