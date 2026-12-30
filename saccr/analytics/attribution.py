@@ -18,9 +18,19 @@ VM = dict(A1=-100000, A2=200000, B1=0, B2=1500000)
 
 
 def snapshot(
-    day: int, active, vm: dict, *, runoff=True, new=True, transfer=True, scale=1, frequency=1
+    day: int,
+    active,
+    vm: dict,
+    *,
+    runoff=True,
+    new=True,
+    transfer=True,
+    scale=1,
+    frequency=1,
+    market=None,
+    origin=OPEN,
 ):
-    m = Market.scenario(active, scale)
+    m = market or Market.scenario(active, scale)
     trades = []
     periods = []
     for key, names in BOOKS.items():
@@ -47,11 +57,17 @@ def snapshot(
         for k in BOOKS
     )
     return Portfolio(
-        FxSnapshot(OPEN + timedelta(days=day), "USD", {"USD": 1, "EUR": m.fx}),
+        FxSnapshot(origin + timedelta(days=day), "USD", {"USD": 1, "EUR": m.fx}),
         tuple(trades),
         terms,
         tuple(periods),
     )
+
+
+def margin_call(mark: float, term: NettingTerms, day: int) -> float:
+    target = copysign(max(abs(mark) - term.threshold, 0), mark)
+    amount = target - term.vm
+    return 0.0 if day % term.remargin_days or abs(amount) < term.minimum_transfer else amount
 
 
 def replay(frequency: int):
@@ -66,10 +82,7 @@ def replay(frequency: int):
         for term in portfolio.netting_sets:
             key = term.netting_set_id
             mark = fsum(t.market_value for t in portfolio.trades if t.netting_set_id == key)
-            target = copysign(max(abs(mark) - term.threshold, 0), mark)
-            amount = target - vm[key]
-            if day % frequency or abs(amount) < term.minimum_transfer:
-                amount = 0
+            amount = margin_call(mark, term, day)
             vm[key] += amount
             ledger.append(
                 dict(
@@ -81,6 +94,7 @@ def replay(frequency: int):
 
 class Attribution:
     def __init__(self, frequency: int = 1):
+        self.frequency = frequency
         self.sets = []
         self.marks = []
         self.bridge = []
@@ -107,6 +121,7 @@ class Attribution:
                             stage=label,
                             counterparty=r.terms.counterparty_id,
                             book=r.terms.netting_set_id,
+                            mpor_days=x.mpor_days,
                             mark=x.market_value,
                             vm=r.terms.vm,
                             rc=x.replacement_cost,
@@ -143,24 +158,7 @@ class Attribution:
                 values[mask] = evaluate(
                     None, 4, [k for i, k in enumerate(FACTORS) if mask & (1 << i)], VM, True, True
                 )
-        self.effects = []
-        for i, key in enumerate(FACTORS):
-            bit = 1 << i
-            shapley = fsum(
-                (values[j | bit] - values[j]) / (n * comb(n - 1, j.bit_count()))
-                for j in values
-                if not j & bit
-            )
-            self.effects.append(
-                dict(
-                    factor=key,
-                    isolated=values[bit] - start,
-                    sequential=values[2 * bit - 1] - values[bit - 1],
-                    shapley=shapley,
-                )
-            )
-        if abs(fsum(r["shapley"] for r in self.effects) - (values[(1 << n) - 1] - start)) > 0.005:
-            raise ArithmeticError("Market attribution failed to reconcile")
+        self.effects = market_effects(values)
 
     def write_audit(self, target):
         from dataclasses import asdict
@@ -169,6 +167,17 @@ class Attribution:
 
         book = audit_workbook()
         for name, rows in (
+            (
+                "Run",
+                [
+                    dict(
+                        call_interval=self.frequency,
+                        mpor_days=self.sets[0]["mpor_days"],
+                        source="Synthetic",
+                        currency="USD",
+                    )
+                ],
+            ),
             ("Bridge", self.bridge),
             ("Factors", self.effects),
             ("Sets", self.sets),
@@ -187,3 +196,28 @@ class Attribution:
         ):
             write_sheet(book, name, rows)
         write_atomic(target, book.save)
+
+
+def market_effects(values: dict[int, float]) -> list[dict]:
+    n = len(FACTORS)
+    start = values[0]
+    effects = []
+    for i, key in enumerate(FACTORS):
+        bit = 1 << i
+        shapley = fsum(
+            (values[j | bit] - values[j]) / (n * comb(n - 1, j.bit_count()))
+            for j in values
+            if not j & bit
+        )
+        effects.append(
+            dict(
+                factor=key,
+                isolated=values[bit] - start,
+                sequential=values[2 * bit - 1] - values[bit - 1],
+                shapley=shapley,
+            )
+        )
+    if abs(fsum(r["shapley"] for r in effects) - (values[(1 << n) - 1] - start)) > 0.005:
+        raise ArithmeticError("Market attribution failed to reconcile")
+
+    return effects
