@@ -27,7 +27,7 @@ notebook = [
 dev = ["ruff>=0.12,<1", "build>=1.2,<2"]
 
 [project.scripts]
-"saccr.data" = ["*.json"]
+saccr = "saccr.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["saccr", "saccr.*"]
