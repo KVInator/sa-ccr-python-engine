@@ -58,7 +58,6 @@ The comparison exits nonzero on a failed published check or any change to the ex
 A fresh external capture requires Git, the optional comparison dependencies and a local clone. The adapter extracts only the required files from the pinned revision into a temporary directory. The measured environment used Python 3.12.16, pandas 2.3.3, NumPy 2.5.5 and SciPy 1.18.1. Older Python versions may resolve different compatible versions.
 
 ~~~bash
-python -m pip install -e ".[benchmark,notebook]"
 git clone https://github.com/sa-ccr/sa-ccr-python.git scratch/sa-ccr-python
 python -m research.capture_reference scratch/sa-ccr-python scratch/reference.json
 python scripts/compare_engines.py --reference scratch/reference.json --audit scratch/fresh.xlsx --figures docs/figures

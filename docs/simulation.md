@@ -7,7 +7,6 @@ On 2 January 2026, four at-market contracts enter a one-year simulation. Each re
 From the repository root with the project environment activated, run
 
 ~~~bash
-python -m pip install -e ".[simulation]"
 mkdir -p scratch
 python scripts/simulation.py --paths 32768 --seed 150 --audit scratch/simulation.xlsx
 python scripts/simulation.py --independent --audit scratch/independent.xlsx

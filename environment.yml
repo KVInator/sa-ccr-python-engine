@@ -1,0 +1,9 @@
+name: sa-ccr
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -e .[app,notebook,research,dev]

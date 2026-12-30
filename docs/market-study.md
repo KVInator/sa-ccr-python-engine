@@ -61,7 +61,6 @@ python -m scripts.tests.test_market -v
 To rebuild from source, use a fresh directory for the instrument export. The final data command downloads large daily archives and caches reduced arrays locally. Delete the reduced-v1 cache after editing extraction rules. Upstream revisions may change the hashes. Compare outputs before replacing any snapshots.
 
 ~~~bash
-python -m pip install -e ".[research,notebook]"
 mkdir -p scratch
 python -m saccr instruments --output-dir scratch/reference-book
 python -m research.reference_instruments scratch/reference-book scratch/reference.json

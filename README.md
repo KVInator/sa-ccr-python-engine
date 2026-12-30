@@ -256,12 +256,11 @@ The engine reproduces all five [Basel CRE99 worked portfolios](https://www.bis.o
 
 ## Run locally
 
-Python 3.10 or newer. From the repository root on macOS or Linux:
+From the repository root, create the named Conda environment. Select the same sa-ccr interpreter and kernel in VS Code.
 
 ~~~bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[app,notebook]"
+conda env create -f environment.yml
+conda activate sa-ccr
 ~~~
 
 Run either interface from the same environment.
@@ -291,7 +290,6 @@ python scripts/portfolio_sensitivity.py --portfolio scratch/demo --figure docs/f
 ## Reproduction and checks
 
 ~~~bash
-python -m pip install -e ".[research,dev]"
 python -m unittest discover -v
 python scripts/compare_engines.py --audit scratch/benchmark.xlsx
 python scripts/instrument_study.py --audit scratch/instruments.xlsx
