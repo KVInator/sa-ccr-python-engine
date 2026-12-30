@@ -44,9 +44,13 @@ def settings() -> tuple[ExposureStudy, tuple[ScenarioRun, ...], str] | None:
     defaults = MarginShocks()
     with st.sidebar:
         st.header("Portfolio inputs")
+        sources = ("Published demo", "Collateral study", "Custom demo", "Upload portfolio")
         mode = st.radio(
-            "Source", ("Published demo", "Collateral study", "Custom demo", "Upload portfolio")
+            "Source",
+            sources,
+            index=sources.index(st.session_state.get("portfolio_source", sources[0])),
         )
+        st.session_state.portfolio_source = mode
         active = st.session_state.get("analysis")
         if active and active[2] != mode:
             st.session_state.pop("analysis")
@@ -311,7 +315,9 @@ def show_audit(study: ExposureStudy, run: ScenarioRun) -> None:
 
 def show_stresses(*, stress: bool = False) -> None:
     st.write(
-        "Compare margin stresses on a fixed derivatives book and trace EAD to individual netting sets."
+        "Compare each shock with the same original book."
+        if stress
+        else "Review counterparty concentration and trace exposure to individual trades."
     )
     analysis = settings()
     if analysis is None:
@@ -335,13 +341,12 @@ def show_stresses(*, stress: bool = False) -> None:
     )
     run = choices[scenario]
     ead_change = run.ead - study.base.ead
-    a, b, c, d = st.columns((1.6, 1.6, 0.9, 0.9), border=True)
+    a, b = st.columns(2, border=True)
     a.metric("Final EAD", f"{currency} {run.ead:,.2f}")
     b.metric(
         "Change vs base", f"{currency} {ead_change:+,.2f}" if ead_change else f"{currency} 0.00"
     )
-    c.metric("Original trades", f"{len(run.portfolio.trades):,}")
-    d.metric("Netting sets", f"{len(run.results):,}")
+    st.caption(f"{len(run.portfolio.trades):,} trades · {len(run.results):,} netting sets")
     st.caption(run.assumption)
     if stress:
         show_scenarios(runs, currency)
