@@ -4,6 +4,29 @@ A Python implementation of the Basel standardised approach for counterparty cred
 
 [Run locally](#run-locally) · [Dashboard](scripts/dashboard.py) · [Executed notebook](notebooks/sa_ccr_analysis.ipynb) · [Methodology](docs/methodology.md) · [Reproduce the benchmark](docs/validation.md#reproduce-the-comparison)
 
+## What happens when collateral is ten business days out of date?
+
+On the same 32,768 paths, average positive exposure rises from **$21,467 to $166,177** when the portfolio is valued against cash from ten business days earlier. The $144,710 increase has a paired standard error of $335. The benchmark follows four synthetic trades for one year.
+
+![Expected exposure by date under separate sets, netting, daily settlement and delayed collateral](docs/figures/mc-ee.png)
+
+| Treatment | EPE (USD) | Effective EPE | Year-end P95 | Year-end P99 | Initial SA-CCR EAD |
+|---|---:|---:|---:|---:|---:|
+| Separate sets | 671,762 | 671,762 | 3,845,875 | 5,786,693 | 5,224,505 |
+| One netting set | 513,746 | 513,747 | 3,623,277 | 5,578,748 | 5,224,505 |
+| Daily settlement | 21,467 | 23,071 | 50,000 | 65,264 | 1,672,351 |
+| Ten-day gap | 166,177 | 169,324 | 744,312 | 1,117,174 | 1,672,351 |
+
+Netting cuts simulated EPE by **23.5%**. Initial SA-CCR EAD stays unchanged because the four zero-value trades belong to different asset classes and their supervisory add-ons sum across classes. The two cash scenarios share one initial margin agreement and differ in which settled balance the simulation uses.
+
+![Pointwise 99th percentile exposure over the first year](docs/figures/mc-p99.png)
+
+The gap P99 comes close to the supervisory PFE of $1,119,537 in this run. The [benchmark notes](docs/simulation.md) explain why that agreement is incidental. Explore **Monte Carlo exposure** in the dashboard or section 14 of the [executed notebook](notebooks/sa_ccr_analysis.ipynb).
+
+~~~bash
+python scripts/simulation.py --audit scratch/simulation.xlsx
+~~~
+
 ## Does resetting collateral always reduce exposure?
 
 Across **263 common dates in five historical windows**, the same 13 synthetic trades produced very different cash requirements. In the 2022 window, exposure with opening collateral frozen peaked at **USD 10.05m** on 8 March. The highest exposure after same-day calls was **USD 4.25m**. These peaks occur on different dates.

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current version: v1.4.1** · **Next review: v1.5 simulation**
+**Current version: v1.5.0** · **Next review: v2.0 final validation**
 
 | Version | Focus | Status |
 |---|---|---|
@@ -12,7 +12,7 @@
 | v1.3.1 | Package layout, dashboard modules, versioned file contracts and reproducible checks | Complete |
 | v1.4 | Multi-asset valuation and EAD attribution | Complete on matched synthetic book |
 | v1.4.1 | [Historical market replay](history.md) across five matched windows | Complete |
-| v1.5 | Monte Carlo exposure benchmarking | Proposed |
+| v1.5 | [Monte Carlo exposure benchmarking](simulation.md) | Complete on the matched book |
 | v2.0 | Final validation and publication | Proposed |
 
 ## v1.3 · Empirical model validation and remediation
@@ -42,9 +42,7 @@ Reconcile opening and closing EAD in a waterfall covering new and matured trades
 
 **Question.** When and why do regulatory and simulated economic exposures diverge?
 
-Build a separate simulation for selected matched portfolios. Candidate models include one-factor Hull–White for rates, geometric Brownian motion for FX and equity, and a positive spread process for credit with correlated risk factors.
-
-Publish exposure profiles, expected exposure, EPE, effective EPE and 95th and 99th percentile future exposure. Compare collateralised and uncollateralised cases and quantify netting benefits. Report convergence and sampling uncertainty. Explain differences in horizon, definitions and assumptions before interpreting gaps against SA-CCR.
+The [matched four-trade study](simulation.md) measures exposure under separate sets, netting, daily settlement and ten-day-old cash. It reports paired uncertainty, convergence and an analytical equity control.
 
 ## v2.0 · Final validation and publication
 
