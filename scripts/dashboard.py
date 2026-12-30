@@ -9,11 +9,13 @@ from saccr.dashboard.flows import show_flows
 from saccr.dashboard.instruments import show_instruments
 from saccr.dashboard.market import show_market
 from saccr.dashboard.portfolio import show_stresses
+from saccr.dashboard.simulation import show_simulation
 
 PAGES = {
     "Portfolio stresses": show_stresses,
     "Valuation and attribution": show_attribution,
     "Historical replay": show_history,
+    "Monte Carlo exposure": show_simulation,
     "Margin agreements": show_agreements,
     "Instruments": show_instruments,
     "Market study": show_market,
