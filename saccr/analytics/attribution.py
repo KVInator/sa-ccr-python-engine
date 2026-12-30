@@ -161,3 +161,29 @@ class Attribution:
             )
         if abs(fsum(r["shapley"] for r in self.effects) - (values[(1 << n) - 1] - start)) > 0.005:
             raise ArithmeticError("Market attribution failed to reconcile")
+
+    def write_audit(self, target):
+        from dataclasses import asdict
+
+        from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
+
+        book = audit_workbook()
+        for name, rows in (
+            ("Bridge", self.bridge),
+            ("Factors", self.effects),
+            ("Sets", self.sets),
+            ("Marks", self.marks),
+            ("Calls", self.calls),
+            (
+                "Markets",
+                [
+                    dict(
+                        date=str(OPEN + timedelta(days=d)),
+                        **asdict(Market.scenario(FACTORS, d / 4)),
+                    )
+                    for d in range(5)
+                ],
+            ),
+        ):
+            write_sheet(book, name, rows)
+        write_atomic(target, book.save)
