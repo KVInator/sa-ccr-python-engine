@@ -9,6 +9,9 @@ from saccr import SaccrEngine
 from saccr.analytics.market import snapshot
 from saccr.core.domain import FxSnapshot, Margin, NettingTerms, Portfolio, Trade
 
+THRESHOLD = 50_000
+MIN_TRANSFER = 25_000
+GAP_DAYS = 10
 RATE = 0.035
 N = 10_000_000
 DAYS = 250
@@ -51,7 +54,7 @@ def matched_book(case: str) -> Portfolio:
             )
         )
         margin = (
-            dict(margin=Margin.TWO_WAY, threshold=50000, minimum_transfer=25000)
+            dict(margin=Margin.TWO_WAY, threshold=THRESHOLD, minimum_transfer=MIN_TRANSFER)
             if case in CASES[2:]
             else {}
         )
@@ -63,7 +66,7 @@ def matched_book(case: str) -> Portfolio:
     )
 
 
-def benchmark(case):
+def benchmark(case: str) -> dict[str, float]:
     sets = SaccrEngine().calculate(matched_book(case))
     return dict(
         rc=sum(r.exposure.replacement_cost for r in sets),
@@ -72,11 +75,11 @@ def benchmark(case):
     )
 
 
-def variance(speed, t):
+def variance(speed: float, t: float) -> float:
     return -expm1(-2 * speed * t) / (2 * speed)
 
 
-def loading(t):
+def loading(t: float) -> float:
     return -expm1(-MEAN_REVERSION * t) / MEAN_REVERSION
 
 
@@ -107,9 +110,9 @@ def marks(state, t, sigma):
     return swap, currency, equity, credit
 
 
-def settle(value, cash):
-    target = np.sign(value) * np.maximum(np.abs(value) - 50000, 0)
-    return np.where(np.abs(target - cash) >= 25000, target, cash)
+def settle(value: np.ndarray, cash: np.ndarray) -> np.ndarray:
+    target = np.sign(value) * np.maximum(np.abs(value) - THRESHOLD, 0)
+    return np.where(np.abs(target - cash) >= MIN_TRANSFER, target, cash)
 
 
 def paths(count: int, seed: int, independent=False):
@@ -123,7 +126,7 @@ def paths(count: int, seed: int, independent=False):
     scale = sigma * np.sqrt([variance(speed[0], dt), dt, dt, variance(speed[3], dt)])
     state = np.zeros((4, count))
     cash = np.zeros(count)
-    history = [cash] * 10
+    history = [cash] * GAP_DAYS
     for day in range(1, DAYS + 1):
         z = chol @ rng.standard_normal((4, count))
         state *= decay[:, None]
@@ -132,9 +135,9 @@ def paths(count: int, seed: int, independent=False):
         spot = np.exp(state[1:3] - 0.5 * t * sigma[1:3, None] ** 2)
         trades = marks((state[0], spot[0], spot[1], 0.012 * np.exp(state[3])), t, sigma[0])
         net = sum(trades)
-        lag = history[(day - 1) % 10]
+        lag = history[(day - 1) % GAP_DAYS]
         cash = settle(net, cash)
-        history[(day - 1) % 10] = cash
+        history[(day - 1) % GAP_DAYS] = cash
         yield (
             day,
             (

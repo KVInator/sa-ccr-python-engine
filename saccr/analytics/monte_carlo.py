@@ -9,8 +9,11 @@ from saccr.analytics.market import snapshot
 from saccr.analytics.simulation import (
     CASES,
     DAYS,
+    GAP_DAYS,
     MEAN_REVERSION,
+    MIN_TRANSFER,
     RATE,
+    THRESHOLD,
     N,
     benchmark,
     loading,
@@ -20,7 +23,7 @@ from saccr.analytics.simulation import (
 from saccr.reporting.report import audit_workbook, write_atomic, write_sheet
 
 
-def equity_reference(fit, independent=False):
+def equity_reference(fit: dict, independent: bool = False) -> float:
     """One-year positive equity-forward mark as an exchange of two lognormals."""
     sr, _, se, _ = fit["sigma"]
     rho = 0 if independent else fit["correlation"][0][2]
@@ -42,13 +45,19 @@ def equity_reference(fit, independent=False):
     return N * (asset * cdf(d) - strike * cdf(d - vol))
 
 
-def mean_error(x):
+def mean_error(x: np.ndarray) -> float:
     return float(x.std(ddof=1) / sqrt(len(x)))
 
 
 class Simulation:
     def __init__(self, count: int = 32768, seed: int = 150, independent: bool = False):
-        if not isinstance(count, int) or not 1024 <= count <= 131072 or seed < 0:
+        if (
+            type(seed) is not int
+            or type(independent) is not bool
+            or type(count) is not int
+            or not 1024 <= count <= 131072
+            or seed < 0
+        ):
             raise ValueError("Use 1024 to 131072 paths and a nonnegative seed")
         self.fit = snapshot("exposure_fit.json")
         self.run = [
@@ -58,9 +67,9 @@ class Simulation:
                 days=DAYS,
                 independent=independent,
                 currency="USD",
-                gap=10,
-                threshold=50000,
-                mta=25000,
+                gap=GAP_DAYS,
+                threshold=THRESHOLD,
+                mta=MIN_TRANSFER,
                 fit_start=self.fit["start"],
                 fit_end=self.fit["end"],
             )
